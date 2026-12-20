@@ -345,6 +345,7 @@
             draft when no live model is connected.
           </p>
           <button data-op="dictate">Dictate once</button>
+          <button data-op="testSpeak">Test voice</button>
           <button data-op="voice-settings">Language &amp; voice</button>
         </article>
       </section>
@@ -366,6 +367,20 @@
             Switching this off clears recent desktop actions and stops sharing
             conversation memory.
           </p>
+        </article>
+        <article id="sessionCacheCard">
+          <h3>Session cache (RAM only)</h3>
+          <label
+            ><input type="checkbox" id="sessionCache" /> Keep session cache in
+            memory</label
+          >
+          <p>
+            Remembers recent turns, actions, and active app state during this
+            session so follow-ups survive idle sleep or Stop. Never written to
+            disk and cleared on quit or provider switch.
+          </p>
+          <p id="sessionCacheInfo"></p>
+          <button id="clearSessionCache" type="button">Clear session cache</button>
         </article>
         <article id="memoryCard">
           <h3>Conversation memory</h3>

@@ -191,6 +191,13 @@ function paint(d) {
   }
   $("rememberChats").disabled = !!d.active || !d.canRemember;
   $("forgetMemory").disabled = !!d.active;
+  const cache = d.sessionCache || { enabled: true, turns: 0, actions: 0, chars: 0 };
+  $("sessionCache").disabled = !!d.active;
+  $("sessionCache").checked = !!cache.enabled;
+  $("clearSessionCache").disabled = !!d.active;
+  $("sessionCacheInfo").textContent = cache.enabled
+    ? `${cache.turns} turns · ${cache.actions} actions · ~${cache.chars} chars (RAM only)`
+    : "Session cache is off.";
   $("memoryInfo").textContent =
     (d.canRemember ? "" : "Device encryption unavailable. Session only. ") +
     (d.memoryCount || 0) +
@@ -248,6 +255,7 @@ function paint(d) {
   for (const el of all("[data-windows]")) el.hidden = d.windows === false;
   $("demo").hidden = !d.lab;
   if (typeof d.sound === "boolean") $("sound").checked = d.sound;
+  if (typeof d.speak === "boolean") $("speak").checked = d.speak;
   // With a live voice model, Hey Cryopod should start the AI by default.
   if (
     !modeChosen &&
@@ -467,6 +475,13 @@ mode();
 $("speak").onchange = () => action("speak", $("speak").checked);
 $("forgetMemory").onclick = async () => {
   if (await action("forgetMemory")) toast("Local conversation memory cleared.");
+};
+$("sessionCache").onchange = async () => {
+  if (!(await action("sessionCache", $("sessionCache").checked)))
+    $("sessionCache").checked = !!current.sessionCache?.enabled;
+};
+$("clearSessionCache").onclick = async () => {
+  if (await action("clearSessionCache")) toast("Session cache cleared.");
 };
 $("micDevice").onchange = async () => {
   const value = $("micDevice").value;

@@ -165,3 +165,48 @@ test("OpenAI and Google only get the words, never the recording", async () => {
     assert(!sent[0].includes("YXVkaW8="));
   }
 });
+
+test("Google falls back to Gemini native audio STT when local Whisper is unavailable", async () => {
+  const urls = [];
+  let chatBody;
+  const bot = new Google(
+    "AIzaSyntheticKey123",
+    {
+      model: "gemini-2.5-flash-lite",
+      language: "en",
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/jpeg;base64,AA==",
+      act: assert.fail,
+      error: assert.fail,
+      done() {},
+    },
+    async (url, init) => {
+      urls.push(url);
+      if (url === endpoint("whisper") + "/health" || url === endpoint("whisper") + "/inference")
+        throw new TypeError("fetch failed");
+      if (url.includes(":generateContent")) {
+        assert.equal(init.headers["x-goog-api-key"], "AIzaSyntheticKey123");
+        return Response.json({
+          candidates: [
+            { content: { parts: [{ text: "What is on this screen?" }] } },
+          ],
+        });
+      }
+      assert.equal(url, Google.endpoint);
+      chatBody = JSON.parse(init.body);
+      assert.equal(chatBody.reasoning_effort, undefined);
+      return new Response(
+        'data: {"choices":[{"index":0,"delta":{"role":"assistant","content":"Sure."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
+        { headers: { "Content-Type": "text/event-stream" } },
+      );
+    },
+  );
+  await bot.voiceReady();
+  assert.equal(bot.useGeminiAudio, true);
+  await bot.ask(null, "data:audio/wav;base64,YXVkaW8=");
+  assert.ok(urls.some((u) => u.includes("gemini-2.5-flash-lite:generateContent")));
+  assert.match(JSON.stringify(chatBody.messages), /What is on this screen\?/);
+});

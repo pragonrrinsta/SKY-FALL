@@ -137,6 +137,7 @@ const desktop = () =>
   }));
 const journal = new Journal();
 function rememberAction(text) {
+  sessionCache.recordAction(text);
   if (config.shareDesktop === true) journal.add(text);
 }
 const {
@@ -151,7 +152,9 @@ const { desktopRequest: basicDesktop } = require("../voice/desktop-voice");
 const { planRequest, heading, uncertain, resumable } = require("../ai/task-plan");
 const { identify, closeVision } = require("../desktop/visual-target");
 const { ContextMemory } = require("../ai/context-memory");
+const { SessionCache } = require("../ai/session-cache");
 const memory = new ContextMemory();
+const sessionCache = new SessionCache();
 const desktopRequest = (text) => planRequest(text) || basicDesktop(text);
 let planProgress,
   pendingPlan,
@@ -948,6 +951,7 @@ handle("connect", async (choice) => {
   if (!same) {
     next.shareDesktop = false;
     journal.clear();
+    sessionCache.clear();
   }
   const before = reviewMode();
   write(next);
@@ -1281,7 +1285,12 @@ function finish(message, kind = "done") {
     kind = "notice";
     message = unsure(tr);
   }
-  if (memoryInput) memory.record(memoryInput, message, kind);
+  if (memoryInput) {
+    memory.record(memoryInput, message, kind);
+    sessionCache.recordTurn("user", memoryInput);
+  }
+  if (kind === "reply" || kind === "done")
+    sessionCache.recordTurn("assistant", message);
   memoryInput = "";
   guard.reset(numbers.active);
   visibility?.restore();
@@ -2292,6 +2301,7 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         if (switched) {
           layouts.opened(s.text);
           memory.opened(s.text);
+          sessionCache.setFact("lastApp", s.text);
           rememberAction(`Switched to ${s.text}, which was already open`);
           if (!localOnly)
             result = [
@@ -2351,6 +2361,7 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         if (opened?.ok) {
           layouts.opened(s.text);
           memory.opened(s.text);
+          sessionCache.setFact("lastApp", s.text);
         } else if (!opened && planProgress?.running) {
           throw Error("Could not verify the foreground app.");
         }
@@ -2891,6 +2902,7 @@ function connect(voiceSession = false) {
     tr: trace,
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
+    history: sessionCache.messages(),
     ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
     ...(mode === "here" ? { server: () => onDevice.start() } : {}),
     speed: config.speed,
@@ -2907,6 +2919,7 @@ function connect(voiceSession = false) {
         Client === Gemini &&
         "For a new browser tab, minimizing all windows, arranging apps or websites, swapping sides or undoing a layout, call desktop once with a wait step. Pragon Cryopod handles these requests from the user's transcript. For multi-step work check one result before acting on the next. Do not announce success before the desktop result. If the result is uncertain, say so and never repeat an uncertain click.",
       reviewMode() === "never" && handsFree,
+      Client === Gemini || Client === Live ? sessionCache.promptBlock() : "",
       config.preferences,
     ]
       .filter(Boolean)
@@ -2946,8 +2959,15 @@ function connect(voiceSession = false) {
         includeDesktop ? desktop().describe() : "",
         guard.observe(frame, names),
       ]);
-      if (!includeDesktop || !config.shareDesktop) return controls;
-      return [journal.describe(), windows, controls, memory.describe()]
+      if (!includeDesktop || !config.shareDesktop)
+        return [controls, sessionCache.promptBlock()].filter(Boolean).join("\n");
+      return [
+        journal.describe(),
+        windows,
+        controls,
+        memory.describe(),
+        sessionCache.promptBlock(),
+      ]
         .filter(Boolean)
         .join("\n");
     },
@@ -3769,6 +3789,7 @@ else
       safeStorage,
       config.rememberChats === true,
     );
+    sessionCache.setEnabled(config.sessionCache !== false);
     try {
       if (!waylandOnly) metrics.start(config.analytics);
     } catch {
@@ -4044,10 +4065,18 @@ else
               memory.set(value);
               write({ ...config, rememberChats: value });
             }
+            if (op === "sessionCache" && typeof value === "boolean") {
+              sessionCache.setEnabled(value);
+              write({ ...config, sessionCache: value });
+            }
+            if (op === "clearSessionCache") {
+              sessionCache.clear();
+            }
             if (op === "forgetMemory") {
               memory.set(memory.persist);
               pendingPlan = null;
               journal.clear();
+              sessionCache.clear();
               layouts.recent = [];
             }
             if (op === "shareDesktop" && typeof value === "boolean") {
@@ -4119,6 +4148,7 @@ else
             rememberChats: memory.persist,
             canRemember: memory.available(),
             memoryCount: memory.recent().length,
+            sessionCache: sessionCache.stats(),
             shareDesktop: !!config.shareDesktop,
             startingMic: awaitingMic,
             liveReplies: config.liveReplies !== false,

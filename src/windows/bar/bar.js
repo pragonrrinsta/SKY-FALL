@@ -403,6 +403,7 @@ async function startVoice(automatic) {
       channelCount: 1,
       echoCancellation: true,
       noiseSuppression: true,
+      autoGainControl: true,
     };
     const deviceId =
       typeof prefs?.micDeviceId === "string" ? prefs.micDeviceId : "";

@@ -125,7 +125,9 @@ class LocalVision {
     Object.assign(this, callbacks);
     this.shortcuts ??= new LocalCommands();
     this.request = request;
-    this.history = [];
+    this.history = Array.isArray(callbacks?.history)
+      ? callbacks.history.slice(-6)
+      : [];
     // Opensky's own model speaks the same protocol as Studio.
     this.here = this.provider === "here";
     this.studio = this.here || this.provider === "studio";

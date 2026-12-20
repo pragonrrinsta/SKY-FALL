@@ -18,7 +18,7 @@ function wave(data, rate = 24000) {
 function isLoud(data) {
   let power = 0;
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
-  return power > (data.length / 2) * 380 ** 2;
+  return power > (data.length / 2) * 240 ** 2;
 }
 function noTranscript(client) {
   // Clear any provisional words so they don't look like an accepted command.
@@ -35,7 +35,7 @@ class Speech {
   constructor(start, submit, prepare, rate = 24000) {
     this.rate = rate;
     // The shortest pause that can end a request.
-    this.pauseBlocks = 18;
+    this.pauseBlocks = 24;
     this.prepare = prepare;
     this.start = start;
     this.submit = submit;
@@ -44,7 +44,7 @@ class Speech {
   // `complete` says whether these words are a whole built-in command. It must
   // not act on them.
   useLocalTranscription(recognize, onPartial, complete = null) {
-    this.pauseBlocks = 13;
+    this.pauseBlocks = 22;
     this.recognize = recognize;
     this.onPartial = onPartial;
     this.complete = complete;

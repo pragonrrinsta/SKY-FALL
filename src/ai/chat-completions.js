@@ -69,7 +69,9 @@ class ChatCompletions {
     this.shortcuts ??= new LocalCommands();
     this.key = key;
     this.request = request;
-    this.history = [];
+    this.history = Array.isArray(callbacks?.history)
+      ? callbacks.history.slice(-12)
+      : [];
     this.rate = this.constructor.rate;
     this.speech = new Speech(
       () => {
@@ -203,7 +205,7 @@ class ChatCompletions {
             ...this.history,
             { role: "user", content: text || "Previous spoken request" },
             { role: "assistant", content: message.content },
-          ].slice(-8);
+          ].slice(-12);
           let answer = message.content;
           if (!dialogue && desktopAsText(answer)) {
             const hint =

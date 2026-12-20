@@ -1,6 +1,7 @@
 const { WhisperGateway } = require("./vercel");
 const { events } = require("../chat-stream");
 const { tool } = require("../../desktop/commands");
+const { ready, transcribe } = require("../../main/local-services");
 
 // OpenAI's current models only call tools through the Responses API. The rest
 // of a request is the same as for the other services, so translate both ways.
@@ -99,14 +100,115 @@ class OpenAI extends WhisperGateway {
   }
 }
 
-// Google's quick models, without sending them your voice.
+// Transcribe a short WAV clip via Gemini's native audio input when local
+// whisper-server is unavailable. Only the transcript text is returned.
+async function transcribeWithGemini(
+  wav,
+  model,
+  key,
+  language,
+  request = fetch,
+  signal,
+) {
+  const base64 = typeof wav === "string" ? wav.split(",")[1] : "";
+  if (!base64 || !key) return "";
+  const url =
+    "https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(model || "gemini-2.5-flash-lite") +
+    ":generateContent";
+  const hint =
+    language && language !== "auto"
+      ? ` The speaker is likely using ${language}.`
+      : "";
+  const response = await request(url, {
+    method: "POST",
+    redirect: "error",
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(30000)])
+      : AbortSignal.timeout(30000),
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": key,
+    },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text:
+                "Transcribe the spoken audio verbatim. Return only the spoken words with no quotes, labels, or commentary. Preserve English, Tamil, Tanglish, Hindi, Malayalam, Telugu, or Kannada as spoken. If there is no clear speech, return an empty string." +
+                hint,
+            },
+            { inline_data: { mime_type: "audio/wav", data: base64 } },
+          ],
+        },
+      ],
+      generationConfig: { temperature: 0, maxOutputTokens: 256 },
+    }),
+  });
+  if (!response.ok)
+    throw Error("Gemini speech transcription failed (" + response.status + ").");
+  const data = await response.json();
+  const text = (data?.candidates?.[0]?.content?.parts || [])
+    .map((p) => (typeof p?.text === "string" ? p.text : ""))
+    .join("")
+    .trim();
+  return /^(?:\[.*\]|\(.*\)|""|''|empty|silence)$/i.test(text) ? "" : text;
+}
+
+// Google's quick models. Uses local Whisper when available and automatically
+// falls back to Gemini native audio transcription when Whisper isn't running.
 class Google extends WhisperGateway {
   static stream = true;
   static label = "Google";
   static endpoint =
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+  constructor(...args) {
+    super(...args);
+    this.useGeminiAudio = false;
+    this.speech.useLocalTranscription(
+      async (audio, signal) => {
+        if (!this.useGeminiAudio) {
+          try {
+            return await transcribe(
+              audio,
+              this.request,
+              signal,
+              this.language,
+              this.tr,
+            );
+          } catch (error) {
+            if (!this.key || signal?.aborted) throw error;
+            this.useGeminiAudio = true;
+          }
+        }
+        return transcribeWithGemini(
+          audio,
+          this.model,
+          this.key,
+          this.language,
+          this.request,
+          signal,
+        );
+      },
+      this.partial && ((text) => this.partial(text)),
+      (text) => this.shortcuts.complete(text, this.language),
+    );
+  }
+  async voiceReady() {
+    try {
+      await ready("whisper", this.request);
+      this.useGeminiAudio = false;
+    } catch (error) {
+      if (!this.key) throw error;
+      this.useGeminiAudio = true;
+    }
+  }
   options() {
-    return { reasoning_effort: "low" };
+    return /^gemini-2\.5-flash-lite/i.test(this.model || "")
+      ? {}
+      : { reasoning_effort: "low" };
   }
 }
-module.exports = { OpenAI, Google, input, readResponse };
+module.exports = { OpenAI, Google, input, readResponse, transcribeWithGemini };

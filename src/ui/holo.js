@@ -342,8 +342,16 @@
     );
     const rel = byId("release")?.textContent || "Up to date";
     set("hcSysVal", rel);
+    const cacheInfo = byId("sessionCacheInfo")?.textContent || "";
     const hk = byId("hotkey")?.textContent || "";
-    set("hcSysMeta", hk ? "Shortcut · " + hk : "Click to view activity");
+    set(
+      "hcSysMeta",
+      cacheInfo.includes("turns")
+        ? cacheInfo.replace(/\s*\(RAM only\)/, "")
+        : hk
+          ? "Shortcut · " + hk
+          : "Click to view activity",
+    );
   };
 
   sync();
@@ -357,6 +365,7 @@
       "hands",
       "release",
       "hotkey",
+      "sessionCacheInfo",
     ];
     const mo = new MutationObserver(sync);
     for (const id of watch) {

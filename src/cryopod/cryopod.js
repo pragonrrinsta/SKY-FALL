@@ -75,6 +75,11 @@ function start(adapter) {
   try {
     sound = fs.readFileSync(soundPath, "utf8") !== "off";
   } catch {}
+  const speakPath = path.join(app.getPath("userData"), "cryopod-speak.txt");
+  let speak = true;
+  try {
+    speak = fs.readFileSync(speakPath, "utf8") !== "off";
+  } catch {}
   let listener,
     wakeState = "off",
     // "live" or "local" while the person wants Hey Cryopod. An AI voice session
@@ -87,6 +92,7 @@ function start(adapter) {
     theme: nativeTheme.themeSource,
     wake: wakeState,
     sound,
+    speak,
     // Hey Cryopod, dictation and spoken replies use Windows speech.
     windows,
     lab: windows && fs.existsSync(labPython),
@@ -116,7 +122,14 @@ function start(adapter) {
       process.env;
     const child = (listener = spawn(
       path.join(SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-File", script("wake.ps1")],
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        script("wake.ps1"),
+      ],
       {
         env: { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH },
         windowsHide: true,
@@ -270,32 +283,63 @@ function start(adapter) {
     openingPage = false,
     dictation,
     fade,
-    speaker,
-    speak = false;
-  function speakReply(text) {
-    if (!speak || listener || dictation || adapter.state().voice || !text)
+    speaker;
+  function cleanSpeech(text) {
+    return String(text || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/[*_`#>]+/g, "")
+      .replace(/https?:\/\/\S+/g, "link")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 450);
+  }
+  function speakReply(text, force = false) {
+    const clean = cleanSpeech(text);
+    if (
+      !windows ||
+      (!force && !speak) ||
+      dictation ||
+      adapter.state().voice ||
+      !clean
+    )
       return;
     if (speaker) speaker.kill();
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =
       process.env;
+    let errText = "";
     const p = (speaker = spawn(
       path.join(SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-File", script("speak.ps1")],
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        script("speak.ps1"),
+      ],
       {
         env: { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH },
         windowsHide: true,
-        stdio: ["pipe", "ignore", "ignore"],
+        stdio: ["pipe", "ignore", "pipe"],
       },
     ));
+    p.stderr?.setEncoding("utf8").on("data", (chunk) => {
+      if (errText.length < 300) errText += chunk;
+    });
     p.on("error", () => notify("error", "Speech unavailable"));
     p.on("exit", (code) => {
       if (speaker === p) {
         speaker = null;
-        if (code) notify("error", "Windows speech could not play");
+        if (code)
+          notify(
+            "error",
+            "Windows speech could not play" +
+              (errText.trim() ? ": " + errText.trim().split(/\r?\n/)[0] : ""),
+          );
       }
     });
     p.stdin.on("error", () => {});
-    p.stdin.end(String(text).slice(0, 450));
+    p.stdin.end(clean);
   }
   const pulse = new BrowserWindow({
     width: 340,
@@ -408,7 +452,14 @@ function start(adapter) {
       process.env;
     const p = (dictation = spawn(
       path.join(SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-File", script("dictate.ps1")],
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        script("dictate.ps1"),
+      ],
       {
         env: { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH },
         windowsHide: true,
@@ -569,6 +620,8 @@ function start(adapter) {
         "smartMouse",
         "micDeviceId",
         "rememberChats",
+        "sessionCache",
+        "clearSessionCache",
         "forgetMemory",
         "shareDesktop",
         "chatAudio",
@@ -610,6 +663,9 @@ function start(adapter) {
     }
     if (op === "speak") {
       speak = data === true;
+      try {
+        fs.writeFileSync(speakPath, speak ? "on" : "off");
+      } catch {}
       if (!speak && speaker) {
         speaker.kill();
         speaker = null;
@@ -618,7 +674,12 @@ function start(adapter) {
         "note",
         speak ? "Spoken replies enabled for text tasks" : "Replies muted",
       );
-      return;
+      return state();
+    }
+    if (op === "testSpeak") {
+      speakReply("Pragon Cryopod voice output is working.", true);
+      notify("note", "Playing Windows test voice…");
+      return state();
     }
     if (
       op === "stop" ||
