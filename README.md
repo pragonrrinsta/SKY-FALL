@@ -129,8 +129,15 @@ npm run dist               # build installers into dist/
 
 ---
 
-## Creators & License
+## Project Contributors
 
-Built by **Pragath B** and **Karthi S**.
+| Developer | GitHub |
+| --- | --- |
+| **Pragath B** | [@pragonrrinsta](https://github.com/pragonrrinsta) |
+| **Karthi S** | [@Karthitechno](https://github.com/Karthitechno) |
+
+---
+
+## License
 
 Open-source under the [MIT License](LICENSE).
