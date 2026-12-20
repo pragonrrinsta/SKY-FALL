@@ -138,6 +138,14 @@ npm run dist               # build installers into dist/
 
 ---
 
+## Credits & Acknowledgements
+
+- **[Jiwa](https://github.com/AryaBandhu/jiwa)** — upstream foundation and inspiration by Aryabandhu and Yashu Developer.
+- **Freefall** — foundational concepts and offline testing inspiration.
+- **Opensky** — upstream open-source desktop assistant base (Saad Kamal and Opensky contributors). See [LICENSE](LICENSE) for full copyright notices.
+
+---
+
 ## License
 
 Open-source under the [MIT License](LICENSE).
