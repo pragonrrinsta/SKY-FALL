@@ -134,20 +134,6 @@ For an existing draft, try *"Take a screenshot, attach it to this Gmail draft an
 
 In hands-free mode Pragon Cryopod uploads and sends as soon as you ask, so name the recipient and message clearly. A site can receive the file immediately. A sign-in screen can require your help.
 
-## Screenshots
-
-| Dashboard (dark) | Dashboard (light) |
-| --- | --- |
-| <img src="media/dashboard-dark.png" alt="Pragon Cryopod dashboard in dark mode" /> | <img src="media/dashboard-light.png" alt="Pragon Cryopod dashboard in light mode" /> |
-
-| Voice settings | Connections |
-| --- | --- |
-| <img src="media/voice.png" alt="Voice settings with Hey Cryopod" /> | <img src="media/connections.png" alt="AI connections" /> |
-
-| Floating bar | Status cards |
-| --- | --- |
-| <img src="media/floating-bar.png" alt="Floating bar while clicking" /> | <img src="media/card-listening.png" alt="Listening card" /><br /><img src="media/card-done.png" alt="Done card" /> |
-
 ## Privacy and safety
 
 **Optional usage analytics** is off by default. On Windows and macOS, open **Activity → Share usage with Google Analytics** to opt in or out. Google receives a random browser identifier, device and network information, Pragon Cryopod version, approximate active time and counts of app launches, commands, voice starts, provider categories and updates. The separate analytics window never receives your commands, API keys, screenshots, recordings or model responses. Turning this off stops future events and clears local analytics storage. It does not erase events already received by Google. See [Google's privacy policy](https://policies.google.com/privacy).
@@ -293,20 +279,6 @@ Gemini Live உடன் *"Chrome-ஐத் திற, Connect-ஐக் கி�
 
 கைகள் இல்லாத முறையில், நீங்கள் கேட்டவுடன் Pragon Cryopod பதிவேற்றி அனுப்பிவிடும். எனவே பெறுநரையும் செய்தியையும் தெளிவாகக் குறிப்பிடவும். ஒரு தளம் கோப்பை உடனே பெறக்கூடும். உள்நுழைவுத் திரையில் உங்கள் உதவி தேவைப்படலாம்.
 
-## திரைப்படங்கள்
-
-| டாஷ்போர்டு (இருண்ட) | டாஷ்போர்டு (ஒளி) |
-| --- | --- |
-| <img src="media/dashboard-dark.png" alt="இருண்ட பயன்முறையில் Pragon Cryopod டாஷ்போர்டு" /> | <img src="media/dashboard-light.png" alt="ஒளி பயன்முறையில் Pragon Cryopod டாஷ்போர்டு" /> |
-
-| குரல் அமைப்புகள் | இணைப்புகள் |
-| --- | --- |
-| <img src="media/voice.png" alt="Hey Cryopod உடன் குரல் அமைப்புகள்" /> | <img src="media/connections.png" alt="AI இணைப்புகள்" /> |
-
-| மிதக்கும் பட்டி | நிலை அட்டைகள் |
-| --- | --- |
-| <img src="media/floating-bar.png" alt="கிளிக் செய்யும்போது மிதக்கும் பட்டி" /> | <img src="media/card-listening.png" alt="கேட்கும் அட்டை" /><br /><img src="media/card-done.png" alt="முடிந்தது அட்டை" /> |
-
 ## தனியுரிமையும் பாதுகாப்பும்
 
 **விருப்பத்தேர்வான பயன்பாட்டுப் பகுப்பாய்வு** இயல்பாக அணைக்கப்பட்டுள்ளது. விண்டோஸ் மற்றும் macOS-இல் சேர அல்லது விலக **Activity → Share usage with Google Analytics** என்பதைத் திறக்கவும். Google-க்கு ஒரு சீரற்ற உலாவி அடையாளம், சாதனம் மற்றும் நெட்வொர்க் தகவல், Pragon Cryopod பதிப்பு, தோராயமான செயலில் இருந்த நேரம், செயலித் தொடக்கங்கள், கட்டளைகள், குரல் தொடக்கங்கள், வழங்குநர் வகைகள், புதுப்பிப்புகளின் எண்ணிக்கை ஆகியவை செல்லும். தனி பகுப்பாய்வு சாளரம் உங்கள் கட்டளைகள், API key-கள், ஸ்கிரீன்ஷாட்கள், பதிவுகள், மாடல் பதில்கள் எதையும் பெறாது. இதை அணைத்தால் எதிர்கால நிகழ்வுகள் நிற்கும், உள்ளூர் பகுப்பாய்வுச் சேமிப்பு அழிக்கப்படும். Google ஏற்கனவே பெற்ற நிகழ்வுகள் அழியாது. [Google-இன் தனியுரிமைக் கொள்கை](https://policies.google.com/privacy) பார்க்கவும்.
@@ -336,7 +308,7 @@ Mac பதிப்புகளை Mac-இல் தான் உருவாக
 
 <div align="center">
 
-### Made with  by **Aryabandhu** & **Yashu Developer**
+### Made with ❤️ by **Aryabandhu** & **Yashu Developer**
 
 Follow us on Instagram / இன்ஸ்டாகிராமில் பின்தொடருங்கள்: [**@aru_code**](https://www.instagram.com/aru_code/) · [**@yashudeveloper**](https://www.instagram.com/yashudeveloper/)
 
@@ -344,7 +316,7 @@ Follow us on Instagram / இன்ஸ்டாகிராமில் பின
 
 </div>
 
-##  inspiration / நன்றியும் உத்வேகமும்
+## Credits and inspiration / நன்றியும் உத்வேகமும்
 
 This version was restructured by Pragath B. The behavior is the same as the projects that inspired it; only the folder structure changed.
 
