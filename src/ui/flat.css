@@ -1,0 +1,831 @@
+/* Flat dark skin (no glow). Loaded last by cryopod.html. */
+:root,
+html:root,
+.win {
+  color-scheme: dark;
+  --hud-bg: #0b0d12;
+  --hud-panel: #141922;
+  --hud-line: #242b36;
+  --hud-cyan: #e6ecf5;
+  --hud-glow: #2f7cf6;
+  --hud-dim: #8a94a6;
+  --hud-text: #eef2f8;
+  --color-accent: #2f7cf6;
+  --accent: #2f7cf6;
+  --bg: #0b0d12;
+  --rail: #0f131a;
+  --ink: #eef2f8;
+  --muted: #8a94a6;
+  --line: #242b36;
+  --hover: #1a212c;
+  --good: #4fd1a5;
+}
+
+/* remove every glow, haze, blur, cut corner and decorative frame */
+*,
+*::before,
+*::after {
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  clip-path: none !important;
+}
+#orbcv {
+  display: none !important;
+}
+
+html,
+body {
+  background: #0b0d12 !important;
+  color: #eef2f8;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+/* sidebar: flat rail */
+html aside {
+  background: #0f131a !important;
+  border-right: 1px solid #1f2630 !important;
+}
+html aside strong {
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #eef2f8;
+}
+html aside strong img.brand-logo {
+  width: 30px;
+  border-radius: 8px;
+}
+html aside button {
+  border-radius: 10px;
+  color: #aeb8c8;
+}
+html aside button.selected {
+  background: #1a212c;
+  color: #eef2f8;
+}
+
+/* header + bottom bar */
+main header,
+footer {
+  background: #0b0d12;
+  border-color: #1f2630;
+}
+
+/* composer: rounded pill, like the chat screen */
+form {
+  background: #161b24;
+  border: 1px solid #242b36;
+  border-radius: 999px;
+  padding: 6px 6px 6px 18px;
+  gap: 8px;
+}
+#prompt {
+  border: 0;
+  background: transparent;
+  color: #eef2f8;
+  flex: 1;
+  min-width: 0;
+}
+#prompt::placeholder {
+  color: #6f7a8c;
+}
+form button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #aeb8c8;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+}
+form button.primary,
+#send {
+  background: #2f7cf6 !important;
+  color: #fff !important;
+}
+
+/* chips and example buttons: outlined pills */
+.examples button,
+#taskPlan {
+  border-radius: 999px;
+  border: 1px solid #2a323f;
+  background: #141922;
+  color: #c9d2e0;
+}
+.wake {
+  color: #7fb0ff !important;
+}
+
+/* force the composer pill (wins over the HUD form rules) */
+html form {
+  background: #161b24 !important;
+  border: 1px solid #242b36 !important;
+  border-radius: 999px !important;
+}
+
+/* home: the orb is replaced by the Pragon logo */
+html #home .center::before,
+html #home .center::after {
+  display: none !important;
+}
+.home-logo {
+  display: block;
+  width: min(300px, 72vw);
+  height: auto;
+  margin: 0 auto 18px;
+}
+.home-logo {
+  filter: brightness(1.7);
+}
+
+/* requested: pure black background and a serif font everywhere */
+:root,
+html:root,
+.win {
+  --bg: #000000;
+  --rail: #000000;
+  --hud-bg: #000000;
+  --hud-panel: #000000;
+}
+html,
+body,
+main,
+main header,
+footer,
+html aside,
+section {
+  background: #000000 !important;
+}
+html aside {
+  border-right-color: #1a1a1a !important;
+}
+html aside button.selected {
+  background: #111111 !important;
+}
+*,
+*::before,
+*::after,
+button,
+input,
+select {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+html form {
+  background: #0a0a0a !important;
+}
+
+/* ---- inward haze glow (brightens on interaction), diagonal sweep on hover, macOS-style finish ---- */
+@keyframes sweepDiag {
+  from { transform: translate(-260%, -50%) rotate(45deg); }
+  to { transform: translate(260%, 50%) rotate(45deg); }
+}
+.mac-glass,
+html form,
+html aside,
+html .examples button,
+html aside button.selected,
+html #taskPlan {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01)), #000000 !important;
+  box-shadow:
+    inset 0 0 12px 2px rgba(45, 150, 255, 0.38),
+    inset 0 0 0 1px rgba(190, 225, 255, 0.14) !important;
+  transition: box-shadow 0.35s ease;
+}
+/* glow comes up when you interact with it */
+.mac-glass:hover,
+.mac-glass:focus-within,
+.mac-glass:active,
+html form:hover,
+html form:focus-within,
+html form:active,
+html aside:hover,
+html aside:focus-within,
+html .examples button:hover,
+html .examples button:focus-visible,
+html .examples button:active,
+html aside button.selected:hover,
+html aside button.selected:focus-visible,
+html aside button.selected:active,
+html #taskPlan:hover {
+  box-shadow:
+    inset 0 0 30px 7px rgba(45, 150, 255, 0.75),
+    inset 0 0 5px 1px rgba(190, 225, 255, 0.5) !important;
+}
+html form {
+  border-radius: 999px !important;
+}
+html aside {
+  border-radius: 0 18px 18px 0 !important;
+}
+html .examples button,
+html #taskPlan,
+html aside button.selected {
+  border-radius: 12px !important;
+}
+/* diagonal sweep: a tilted band that crosses once on hover */
+.mac-glass::after,
+html form::after,
+html aside::after,
+html .examples button::after,
+html aside button.selected::after,
+html #taskPlan::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  transform: translate(-260%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+html form:hover::after,
+html aside:hover::after,
+html .examples button:hover::after,
+html aside button.selected:hover::after,
+html #taskPlan:hover::after {
+  animation: sweepDiag 1.3s ease-in-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html form:hover::after, html aside:hover::after, html .examples button:hover::after,
+  html aside button.selected:hover::after, html #taskPlan:hover::after {
+    animation: none;
+  }
+}
+
+/* logos: no glow, no pulse */
+html aside strong img.brand-logo,
+.home-logo {
+  filter: none !important;
+  animation: none !important;
+}
+.home-logo {
+  filter: brightness(1.7) !important;
+}
+
+/* home: remove the "What can I do for you?" heading (the element stays for status text) */
+#state {
+  display: none !important;
+}
+
+/* home: Orb 3 canvas in place of the logo */
+.home-orb {
+  display: block;
+  width: min(300px, 72vw);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto 18px;
+}
+/* requested: remove the example chips on home */
+html .examples {
+  display: none !important;
+}
+
+/* Orb 2 is drawn exactly like the orb demo: its own warm haze comes from the canvas (no CSS haze, no edge mask),
+   and the four double-line clusters live on a second canvas twice the orb's box so they are never clipped. */
+.orb-wrap {
+  position: relative;
+  width: min(345px, 80vw);
+  margin: 0 auto 18px;
+  isolation: isolate;
+}
+.orb-wrap .orb-fx {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 0;
+}
+.orb-wrap .home-orb {
+  position: relative;
+  z-index: 1;
+}
+.orb-wrap .home-orb {
+  margin: 0;
+  width: 100%;
+}
+
+/* ---- requested: screen-edge haze and four-sided frame, from the orb demo ---- */
+#edge {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  --a: 0.12;
+  --s: 30px;
+  --ec: 45, 150, 255;
+  --ec2: 140, 200, 255;
+  box-shadow:
+    inset 0 0 calc(var(--s) * 2.2) var(--s) rgba(var(--ec), var(--a)),
+    inset 0 0 calc(var(--s) * 0.6) 2px rgba(var(--ec2), calc(var(--a) * 0.8));
+}
+#sframe {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  --fi: 12px;
+  --fb: 30px;
+  --fw: 11px;
+  --fh: 11px;
+  --fg: 4px;
+  --fl: #4d5563;
+  --fk: #eaf4ff;
+}
+#sframe .ln {
+  position: absolute;
+}
+#sframe .l,
+#sframe .r {
+  background: linear-gradient(to bottom, transparent, var(--fl) 18%, var(--fl) 82%, transparent);
+}
+#sframe .b,
+#sframe .t {
+  background: linear-gradient(to right, transparent, var(--fl) 12%, var(--fl) 88%, transparent);
+}
+#sframe .l {
+  left: var(--fi);
+  top: calc(var(--fi) + var(--fh) + var(--fg));
+  bottom: calc(var(--fb) + var(--fh) + var(--fg));
+  width: 0.6px;
+}
+#sframe .r {
+  right: var(--fi);
+  top: calc(var(--fi) + var(--fh) + var(--fg));
+  bottom: calc(var(--fb) + var(--fh) + var(--fg));
+  width: 0.6px;
+}
+#sframe .t {
+  top: var(--fi);
+  left: calc(var(--fi) + var(--fw) + var(--fg));
+  right: calc(var(--fi) + var(--fw) + var(--fg));
+  height: 0.6px;
+}
+#sframe .b {
+  bottom: var(--fb);
+  left: calc(var(--fi) + var(--fw) + var(--fg));
+  right: calc(var(--fi) + var(--fw) + var(--fg));
+  height: 0.6px;
+}
+#sframe .cn {
+  position: absolute;
+  width: var(--fw);
+  height: var(--fh);
+  overflow: visible;
+}
+#sframe .cn path {
+  fill: none;
+  stroke: var(--fk);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sframe .tl { left: var(--fi); top: var(--fi); }
+#sframe .tr { right: var(--fi); top: var(--fi); transform: scaleX(-1); }
+#sframe .bl { left: var(--fi); bottom: var(--fb); transform: scaleY(-1); }
+#sframe .br { right: var(--fi); bottom: var(--fb); transform: scale(-1, -1); }
+
+/* hide the online label: it overlaps the Light/Dark/Auto switch at the bottom-left */
+#sframe .state {
+  display: none !important;
+}
+
+/* sidebar: scrollable, selected item without background or frame, View activity row */
+html aside {
+  overflow: hidden !important;
+}
+html aside button.selected,
+html aside button.selected:hover,
+html aside button.selected:focus-visible,
+html aside button.selected:active {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+html aside button.selected::after {
+  display: none !important;
+}
+html aside .view-activity svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* composer: floating bar toggle + proper inline icons (no script needed) */
+html form .float-btn svg,
+html form #mic svg,
+html form #send svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+html form .float-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  color: #aeb8c8;
+}
+html form .float-btn kbd {
+  display: none !important;
+}
+
+/* composer: no grey square panels behind the + and mic buttons */
+html form .float-btn,
+html form .float-btn:hover,
+html form .float-btn:focus-visible,
+html form #mic,
+html form #mic:hover,
+html form #mic:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* send: no square panel, plain arrow like the mic */
+html form #send,
+html form #send:hover,
+html form #send:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #cfe2ff !important;
+}
+
+/* "Enable Hey Cryopod" as an icon button, left of the mic */
+html form .wake-icon,
+html form .wake-icon:hover,
+html form .wake-icon:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #aeb3bc !important;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+}
+html form .wake-icon svg {
+  width: 18px;
+  height: 18px;
+}
+html form .wake-icon.on {
+  color: #7fb0ff !important;
+}
+
+/* top-bar model control removed (kept hidden: the script still writes to it);
+   its look now lives on the composer footer button */
+#model {
+  display: none !important;
+}
+.composer-foot {
+  text-align: left !important;
+}
+.composer-foot .foot-opt#footModel,
+.composer-foot .foot-opt#footModel:hover {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.2px !important;
+  text-transform: uppercase !important;
+  color: #e6ecf5 !important;
+}
+/* the Approvals button next to it: same small scale as the model label */
+.composer-foot .foot-opt[data-op="ask"],
+.composer-foot .foot-opt[data-op="ask"]:hover {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  padding: 4px 9px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  border-radius: 8px !important;
+  letter-spacing: 0.4px !important;
+}
+.composer-foot .foot-opt#footModel::after {
+  content: "⌄";
+  padding-left: 9px;
+  color: #8a94a6;
+}
+
+/* no scrollbars anywhere in the window */
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* fit the whole home view in short windows: orb scales with height too */
+.orb-wrap {
+  width: min(345px, 80vw, 27.5vh) !important;
+  margin: 0 auto 4px !important;
+}
+html #home .center {
+  gap: 0;
+}
+html #home #wave {
+  margin-bottom: 6px;
+}
+html #home #state,
+html #home #hint {
+  margin-top: 0;
+}
+
+/* tighter home padding so the composer and footer stay on screen */
+html main section#home {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* no scrolling anywhere: the window content is laid out to fit */
+html main,
+html main section,
+html aside {
+  overflow: hidden !important;
+}
+
+/* the old orb's reserved space at the top of the home view is no longer needed: move the content up */
+html #home .center {
+  padding-top: 10px !important;
+}
+
+/* sidebar Light / Dark / Auto group is replaced by the composer icon (the buttons stay, hidden, and the icon drives them) */
+html aside .theme {
+  display: none !important;
+}
+/* composer: single theme icon in place of the + */
+html form .theme-cycle {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #aeb8c8 !important;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  cursor: pointer;
+}
+html form .theme-cycle svg {
+  display: none !important;
+  width: 18px;
+  height: 18px;
+}
+html form .theme-cycle[data-mode="light"] .i-sun,
+html form .theme-cycle[data-mode="dark"] .i-moon,
+html form .theme-cycle[data-mode="system"] .i-auto {
+  display: block !important;
+}
+html form .theme-cycle kbd {
+  display: none !important;
+}
+
+/* top-bar Stop removed: while running, the composer arrow becomes the Stop control */
+#stop {
+  display: none !important;
+}
+body[data-running="1"] form #send {
+  width: auto !important;
+  height: 36px;
+  padding: 0 12px;
+  gap: 8px;
+  border-radius: 10px !important;
+  background: rgba(255, 141, 133, 0.12) !important;
+  border: 1px solid #ff8d85 !important;
+  color: #ff8d85 !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+body[data-running="1"] form #send svg {
+  display: none !important;
+}
+body[data-running="1"] form #send::before {
+  content: "■ Stop";
+}
+body[data-running="1"] form #send::after {
+  content: "Esc";
+  font-size: 11px;
+  color: #c9a0a0;
+  padding-left: 4px;
+}
+
+/* Floating bar: icon-only toggle in the top bar, left of "Mic off" */
+html main header #barToggle.bar-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin-right: 8px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #8a94a6 !important;
+  cursor: pointer;
+}
+html main header #barToggle.bar-icon svg {
+  width: 18px;
+  height: 18px;
+}
+html main header #barToggle.bar-icon span {
+  display: none !important;
+}
+html main header #barToggle.bar-icon[aria-pressed="true"] {
+  color: #7fb0ff !important;
+}
+
+/* sidebar: smaller, with a hide toggle and a reopen button in the top bar */
+html body > aside {
+  width: 180px !important;
+  min-width: 180px !important;
+  flex: none !important;
+  position: relative;
+  /* keep the sidebar inside the four-sided corner frame (#sframe) */
+  margin: 30px 0 48px 30px !important;
+}
+.side-toggle,
+.side-open {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #8a94a6 !important;
+  padding: 4px !important;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.side-toggle svg,
+.side-open svg {
+  width: 17px;
+  height: 17px;
+}
+.side-toggle {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  z-index: 4;
+}
+.side-open {
+  display: none;
+  margin-right: 8px;
+}
+body[data-side="hidden"] aside {
+  display: none !important;
+}
+body[data-side="hidden"] .side-open {
+  display: inline-flex;
+}
+
+/* sidebar: no haze glow and no sweep (the sidebar keeps its plain border) */
+html body > aside,
+html body > aside:hover,
+html body > aside:focus-within,
+html body > aside:active {
+  box-shadow: none !important;
+}
+html body > aside::after,
+html body > aside:hover::after {
+  display: none !important;
+  animation: none !important;
+}
+
+/* ---- ring menu (opens from the orb; replaces the sidebar) ---- */
+html main header .ring-open {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin-right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #8a94a6 !important;
+  cursor: pointer;
+}
+html main header .ring-open svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+html main header .ring-open:hover,
+html main header .ring-open[aria-expanded="true"] {
+  color: #7fb0ff !important;
+}
+#ringMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  background: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%),
+    transparent var(--hole, 100px), rgba(0, 0, 0, 0.62) calc(var(--hole, 100px) + 40px));
+}
+#ringMenu.on {
+  opacity: 1;
+}
+#ringMenu .ring-svg {
+  position: absolute;
+  overflow: visible;
+  transform: scale(0.82) rotate(-24deg);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease;
+}
+#ringMenu.on .ring-svg {
+  transform: none;
+  opacity: 1;
+}
+#ringMenu .ring-seg {
+  cursor: pointer;
+  outline: none;
+}
+#ringMenu .ring-shape {
+  fill: #0b2fa3;
+  fill-opacity: 0.92;
+  stroke: #0b2fa3;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+#ringMenu .ring-seg:hover .ring-shape,
+#ringMenu .ring-seg:focus-visible .ring-shape {
+  fill: #1c4ee6;
+  stroke: #1c4ee6;
+}
+#ringMenu .ring-mark {
+  fill: none;
+  stroke: #dbe6ff;
+  stroke-width: 1.2;
+}
+#ringMenu .ring-dot {
+  fill: #dbe6ff;
+  stroke: #dbe6ff;
+  stroke-width: 1.2;
+}
+#ringMenu .ring-label {
+  fill: #fff;
+  font-family: system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-anchor: middle;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ringMenu,
+  #ringMenu .ring-svg {
+    transition: none;
+  }
+}
+
+/* the long pages (Voice, Connections, Activity) scroll; only Home is fitted to the window */
+html main section#voice,
+html main section#models,
+html main section#history {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 176, 255, 0.45) transparent;
+}
+html main section#voice::-webkit-scrollbar,
+html main section#models::-webkit-scrollbar,
+html main section#history::-webkit-scrollbar {
+  width: 8px;
+}
+html main section#voice::-webkit-scrollbar-thumb,
+html main section#models::-webkit-scrollbar-thumb,
+html main section#history::-webkit-scrollbar-thumb {
+  background: rgba(127, 176, 255, 0.4);
+  border-radius: 8px;
+}
+
+/* home: no sound-wave bars and no hint line under the orb (the elements stay for the app's status updates) */
+html #home #wave,
+html #home #hint {
+  display: none !important;
+}

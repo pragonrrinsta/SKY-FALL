@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Pragon Cryopod</title>
+    <link rel="stylesheet" href="../../ui/tokens.css" />
+    <link rel="stylesheet" href="../../ui/ui.css" />
+    <link rel="stylesheet" href="setup.css" />
+    <link rel="stylesheet" href="../../ui/brand.css" />
+    <link rel="stylesheet" href="../../ui/hud.css" />
+  </head>
+  <body>
+    <main id="win">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div id="scrim"></div>
+      <div id="move"></div>
+      <div id="rail" aria-hidden="true"></div>
+      <div id="view"></div>
+      <button id="close" aria-label="Close setup" title="Close setup"></button>
+    </main>
+    <div id="live" class="sr" role="status"></div>
+    <script src="../../voice/i18n.js"></script>
+    <script src="../../ai/ai.js"></script>
+    <script src="../../ui/ui.js"></script>
+    <script src="../../ui/wave.js"></script>
+    <script src="../../ui/sky.js"></script>
+    <script src="../../ai/examples.js"></script>
+    <script src="setup.js"></script>
+  </body>
+</html>

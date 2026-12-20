@@ -1,0 +1,167 @@
+{
+  "name": "pragon-cryopod",
+  "productName": "Pragon Cryopod",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Voice assistant for Windows and macOS in English, Hindi, Tamil, Telugu, Malayalam and Kannada",
+  "author": "Pragath B",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "test": "node --test",
+    "pack": "electron-builder --dir --config.appId=app.cryopod.desktop.dev --publish never",
+    "dist": "electron-builder --publish never",
+    "servers": "node scripts/dev/whisper.js && node scripts/dev/llama.js",
+    "whisper": "node scripts/dev/whisper.js",
+    "test:whisper": "node scripts/checks/check-whisper.js",
+    "test:llama": "node scripts/checks/check-llama.js",
+    "smoke": "node scripts/start.js scripts/checks/smoke.js",
+    "check": "node --test",
+    "design": "node scripts/build/design.js",
+    "design:screens": "node scripts/start.js scripts/build/design-screens.js",
+    "audit:deps": "node scripts/checks/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Pragon-Cryopod-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "test:chatgpt": "node scripts/start.js scripts/checks/check-chatgpt.js",
+    "test:gnome": "node scripts/start.js scripts/checks/check-gnome.js",
+    "test:gemini": "node scripts/checks/check-gemini.js",
+    "test:local": "node scripts/start.js scripts/checks/check-local.js",
+    "test:scroll": "node scripts/start.js scripts/checks/check-scroll.js",
+    "results": "node scripts/build/results.js",
+    "post": "node scripts/build/post.js",
+    "verify:mac": "bash scripts/checks/verify-mac.sh",
+    "assets": "node scripts/build/assets.js",
+    "demo-previews": "node scripts/start.js scripts/build/demo-previews.js",
+    "screenshots": "node scripts/start.js scripts/build/screenshots.js",
+    "costs": "node scripts/build/costs.js",
+    "check:references": "node scripts/checks/check-references.js"
+  },
+  "build": {
+    "appId": "app.cryopod.desktop",
+    "files": [
+      "src/**",
+      "assets/**",
+      "!node_modules/@tesseract.js-data/eng/4.0.0/**"
+    ],
+    "npmRebuild": false,
+    "publish": {
+      "provider": "github",
+      "owner": "AryaBandhu",
+      "repo": "jiwa",
+      "releaseType": "release"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": true,
+      "entitlements": "packaging/entitlements.mac.plist",
+      "entitlementsInherit": "packaging/entitlements.mac.plist",
+      "signIgnore": [
+        "\\.(pak|bin|dat|car|asar|icns)$"
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Pragon Cryopod listens while voice control is active."
+      },
+      "files": [
+        "src/**",
+        "assets/**",
+        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
+        "!node_modules/@koromix/koffi-win32-*/**",
+        "!node_modules/@koromix/koffi-linux-*/**"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "files": [
+        "src/**",
+        "assets/**",
+        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
+        "!node_modules/@koromix/koffi-darwin-*/**",
+        "!node_modules/@koromix/koffi-linux-*/**"
+      ],
+      "asarUnpack": [
+        "src/platform/windows/*.ps1",
+        "src/platform/windows/wake.json"
+      ]
+    },
+    "icon": "assets/icon.png",
+    "afterPack": "./scripts/checks/verify-package.js",
+    "linux": {
+      "asarUnpack": [
+        "src/platform/linux/gnome-portal.py"
+      ],
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Utility",
+      "executableName": "opensky",
+      "files": [
+        "src/**",
+        "assets/**",
+        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
+        "!node_modules/koffi/**",
+        "!node_modules/@koromix/**"
+      ],
+      "extraResources": [
+        "packaging/omarchy/opensky.lua",
+        "assets/icon.png"
+      ]
+    },
+    "artifactName": "Pragon-Cryopod-${version}-${os}-${arch}.${ext}",
+    "extraResources": [
+      "LICENSE"
+    ],
+    "compression": "normal",
+    "toolsets": {
+      "nsis": "0.0.0"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "packElevateHelper": false,
+      "artifactName": "Pragon-Cryopod-${version}-win-${arch}-Setup.exe",
+      "shortcutName": "Pragon Cryopod",
+      "uninstallDisplayName": "Pragon Cryopod"
+    },
+    "productName": "Pragon Cryopod"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "js-yaml": "4.3.3",
+    "marked": "18.4.1",
+    "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "electron-updater": "6.8.11",
+    "koffi": "^3.5.0",
+    "tesseract-wasm": "0.11.0",
+    "ws": "^8.23.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AryaBandhu/jiwa.git"
+  },
+  "homepage": "https://github.com/AryaBandhu/jiwa",
+  "bugs": {
+    "url": "https://github.com/AryaBandhu/jiwa/issues"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "overrides": {
+    "@electron/asar": "$@electron/asar",
+    "tar": "8.1.8",
+    "minimatch@>=7": "11.0.13",
+    "semver@7": "7.8.6"
+  }
+}

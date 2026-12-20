@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Pragon Cryopod</title>
+    <link rel="stylesheet" href="../../ui/tokens.css" />
+    <link rel="stylesheet" href="../../ui/ui.css" />
+    <link rel="stylesheet" href="bar.css" />
+    <link rel="stylesheet" href="../../ui/brand.css" />
+    <link rel="stylesheet" href="../../ui/hud.css" />
+    <link rel="stylesheet" href="bar-flat.css" />
+  </head>
+  <body>
+    <main id="bar" class="surface">
+      <form id="command">
+        <img src="../cryopod/cryopod.svg" alt="" title="Drag to move Pragon Cryopod" />
+        <canvas id="wave" hidden></canvas>
+        <i id="rec" hidden></i>
+        <input
+          id="prompt"
+          dir="auto"
+          placeholder="Ask Pragon Cryopod…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Ask Pragon Cryopod"
+        />
+        <span id="words" dir="auto" hidden></span>
+        <i id="mark" class="st" hidden></i>
+        <button id="carry" type="button" class="btn pri sm" hidden>
+          Carry on
+        </button>
+        <button
+          id="gear"
+          type="button"
+          class="rnd"
+          title="Settings"
+          aria-label="Settings"
+        ></button>
+        <button
+          id="go"
+          class="rnd mic"
+          title="Start listening"
+          aria-label="Start listening"
+        ></button>
+        <button
+          id="stop"
+          type="button"
+          class="rnd stop"
+          title="Stop"
+          aria-label="Stop"
+          hidden
+        ></button>
+        <button
+          id="hideBar"
+          type="button"
+          class="rnd"
+          title="Hide floating bar"
+          aria-label="Hide floating bar"
+        ></button>
+      </form>
+      <section id="sheet" hidden></section>
+      <section id="settings" hidden></section>
+    </main>
+    <div id="barHint" hidden>
+      <div class="surface" role="status">
+        <kbd></kbd><span>Show / hide bar</span>
+      </div>
+    </div>
+    <div id="live" class="sr" role="status"></div>
+    <script src="../../voice/i18n.js"></script>
+    <script src="../../ai/ai.js"></script>
+    <script src="../../ui/ui.js"></script>
+    <script src="../../ui/wave.js"></script>
+    <script src="bar.js"></script>
+    <script src="../../main/settings.js"></script>
+  </body>
+</html>

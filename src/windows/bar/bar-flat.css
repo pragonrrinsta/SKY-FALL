@@ -1,0 +1,19 @@
+/* Floating bar: no haze glow. Plain dark surface with a hairline border. Loaded last by bar.html. */
+#bar,
+#bar.surface,
+.surface,
+#barHint .surface {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  border: 0 !important;
+  animation: none !important;
+  background: #000000 !important;
+}
+#bar *,
+#bar *::before,
+#bar *::after,
+#barHint * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+}
