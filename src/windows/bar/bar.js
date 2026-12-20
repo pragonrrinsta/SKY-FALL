@@ -157,6 +157,8 @@ function closeSheet() {
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
+  const btn = $("sheetClose");
+  if (btn) btn.hidden = true;
 }
 function openSheet(kind, ...nodes) {
   if (!$("settings").hidden) closeSettings();
@@ -164,7 +166,18 @@ function openSheet(kind, ...nodes) {
   $("sheet").dataset.kind = kind;
   $("sheet").hidden = false;
   $("sheet").scrollTop = 0;
+  const btn = $("sheetClose");
+  if (btn) btn.hidden = false;
   refresh();
+}
+if ($("sheetClose")) {
+  $("sheetClose").onclick = () => {
+    const current = $("sheet").dataset.kind;
+    if (current === "notice") sky.send("next", "dismiss");
+    if (current === "offer") sky.send("next", "daily:later");
+    closeSheet();
+    refresh();
+  };
 }
 
 // Replies are data. Only bold, lists and web addresses get any formatting.
@@ -385,14 +398,27 @@ async function startVoice(automatic) {
   if (v !== version || !session) return;
   voice = true;
   show("working", tr("Starting voice…"));
-  const openMic = () =>
-    navigator.mediaDevices.getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-      },
-    });
+  const openMic = async () => {
+    const base = {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+    };
+    const deviceId =
+      typeof prefs?.micDeviceId === "string" ? prefs.micDeviceId : "";
+    if (!deviceId) return navigator.mediaDevices.getUserMedia({ audio: base });
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: { ...base, deviceId: { exact: deviceId } },
+      });
+    } catch (error) {
+      if (
+        !["OverconstrainedError", "NotFoundError"].includes(error?.name)
+      )
+        throw error;
+      return navigator.mediaDevices.getUserMedia({ audio: base });
+    }
+  };
   let mic;
   try {
     mic = await openMic();

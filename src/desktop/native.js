@@ -1,5 +1,6 @@
 // Bind once. No shell or helper process on the input path.
 const ffi = require("koffi");
+const { setTimeout: delay } = require("node:timers/promises");
 const {
   filterIdleKeyState,
   windowsTyping,
@@ -126,17 +127,30 @@ function quartz() {
 function windows() {
   const lib = ffi.load("user32.dll");
   const move = lib.func("int SetCursorPos(int, int)");
-  const mouse = lib.func(
-    "void mouse_event(uint32_t, uint32_t, uint32_t, uint32_t, uintptr_t)",
-  );
+  const getCursor = lib.func("int GetCursorPos(void *)");
   const send = lib.func("uint32_t SendInput(uint32_t, const void *, int)");
   const active = lib.func("void *GetForegroundWindow()");
   const threadInfo = lib.func("int GetGUIThreadInfo(uint32_t, void *)");
   // GUITHREADINFO has two DWORDs, six HWNDs and a RECT. Read only the
   // focused HWND. Never read the field value, window title or clipboard.
   const pointerSize = process.arch === "ia32" ? 4 : 8;
+  const inputSize = pointerSize === 8 ? 40 : 28;
+  const mouseOffset = pointerSize === 8 ? 8 : 4;
+  const pointBuf = Buffer.alloc(8);
   const gui = Buffer.alloc(24 + 6 * pointerSize);
   gui.writeUInt32LE(gui.length);
+  function cursorPos() {
+    if (!getCursor(pointBuf)) return null;
+    return { x: pointBuf.readInt32LE(0), y: pointBuf.readInt32LE(4) };
+  }
+  function sendMouse(flag, data = 0) {
+    const b = Buffer.alloc(inputSize);
+    b.writeUInt32LE(0, 0);
+    b.writeUInt32LE(data >>> 0, mouseOffset + 8);
+    b.writeUInt32LE(flag, mouseOffset + 12);
+    if (!send(1, b, inputSize))
+      throw Error("Windows blocked mouse input to this window.");
+  }
   function focusedControl() {
     if (!threadInfo(0, gui)) return null;
     const offset = 8 + pointerSize;
@@ -160,18 +174,20 @@ function windows() {
   // Without the extended flag, Num Lock makes Windows release Shift around them.
   const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46]);
   function key(code, down, unicode = false) {
-    const b = Buffer.alloc(40);
+    const b = Buffer.alloc(inputSize);
     b.writeUInt32LE(1);
-    b.writeUInt16LE(code, unicode ? 10 : 8);
+    b.writeUInt16LE(code, unicode ? mouseOffset + 2 : mouseOffset);
     b.writeUInt32LE(
       (unicode ? 4 : extended.has(code) ? 1 : 0) | (down ? 0 : 2),
-      12,
+      mouseOffset + 4,
     );
-    if (!send(1, b, 40)) throw Error("Windows blocked input to this window.");
+    if (!send(1, b, inputSize))
+      throw Error("Windows blocked input to this window.");
   }
   return {
     active,
     focusedControl,
+    cursorPos,
     isWindow: lib.func("int IsWindow(void *)"),
     focus,
     typing: () => windowsTyping(held),
@@ -184,16 +200,17 @@ function windows() {
       held.pointerInput(() => {
         if (!move(p.x, p.y)) throw Error("Windows could not move the pointer.");
       }),
-    click(p, button, count) {
-      held.pointerInput(() => {
-        const flag = button === "right" ? 8 : 2;
-        for (let i = 0; i < count; i++) {
-          mouse(flag, 0, 0, 0, 0);
-          mouse(flag * 2, 0, 0, 0, 0);
-        }
-      });
+    async click(p, button, count) {
+      const down = button === "right" ? 0x0008 : 0x0002;
+      const up = button === "right" ? 0x0010 : 0x0004;
+      for (let i = 0; i < count; i++) {
+        held.pointerInput(() => sendMouse(down));
+        await delay(20);
+        held.pointerInput(() => sendMouse(up));
+        if (i + 1 < count) await delay(45);
+      }
     },
-    scroll: (dy) => held.pointerInput(() => mouse(2048, 0, 0, -dy >>> 0, 0)),
+    scroll: (dy) => held.pointerInput(() => sendMouse(0x0800, -dy >>> 0)),
     key: (code, down) => key(code, down),
     type(value) {
       for (let i = 0; i < value.length; i++)

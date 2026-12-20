@@ -24,13 +24,57 @@ const stopMicCheck = microphoneCheck(
   $("checkMic"),
   $("micLevel"),
   $("micResult"),
+  {
+    deviceId: () => current.micDeviceId || "",
+    onOpened: () => refreshMicDevices(),
+  },
 );
+async function refreshMicDevices() {
+  const select = $("micDevice");
+  if (!select || !navigator.mediaDevices?.enumerateDevices) return;
+  const saved = current.micDeviceId || "";
+  try {
+    const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+      (d) => d.kind === "audioinput",
+    );
+    const seen = new Set();
+    select.replaceChildren();
+    const def = document.createElement("option");
+    def.value = "";
+    def.textContent = "System default";
+    select.append(def);
+    let count = 0;
+    for (const d of devices) {
+      if (!d.deviceId || d.deviceId === "default" || seen.has(d.deviceId))
+        continue;
+      seen.add(d.deviceId);
+      count++;
+      const opt = document.createElement("option");
+      opt.value = d.deviceId;
+      opt.textContent = d.label || "Microphone " + count;
+      select.append(opt);
+    }
+    if (saved && !seen.has(saved)) {
+      const missing = document.createElement("option");
+      missing.value = saved;
+      missing.textContent = "Saved device (unplugged · using default)";
+      select.append(missing);
+    }
+    select.value = saved;
+  } catch {
+    select.value = saved;
+  }
+}
+navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+  refreshMicDevices();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopMicCheck();
 });
 window.addEventListener("pagehide", () => stopMicCheck());
 function tab(id) {
   if (id !== "voice") stopMicCheck();
+  else refreshMicDevices();
   for (const s of all("section")) s.hidden = s.id !== id;
   for (const b of all("nav button"))
     b.classList.toggle("selected", b.dataset.tab === id);
@@ -228,6 +272,9 @@ function paint(d) {
   document.body.dataset.running = d.active ? "1" : "0";
   if (occupied) stopMicCheck();
   $("checkMic").disabled = occupied;
+  $("micDevice").disabled = occupied;
+  $("refreshMics").disabled = occupied;
+  if ($("micDevice").value !== (d.micDeviceId || "")) refreshMicDevices();
   $("checkMic").title = occupied
     ? "Stop listening and finish the current task first."
     : "";
@@ -421,6 +468,12 @@ $("speak").onchange = () => action("speak", $("speak").checked);
 $("forgetMemory").onclick = async () => {
   if (await action("forgetMemory")) toast("Local conversation memory cleared.");
 };
+$("micDevice").onchange = async () => {
+  const value = $("micDevice").value;
+  if (!(await action("micDeviceId", value)))
+    $("micDevice").value = current.micDeviceId || "";
+};
+$("refreshMics").onclick = () => refreshMicDevices();
 for (const id of [
   "spaceShortcuts",
   "shareDesktop",

@@ -110,7 +110,7 @@ const {
   needsReview,
   missedClick,
 } = require("../desktop/controls/guard");
-const { humanPath, settleBeforeClick, wheelPath } = require("../ui/motion");
+const { directPath, settleBeforeClick, wheelPath } = require("../ui/motion");
 const { Answer } = require("../desktop/controls/answer");
 const { frontApp } = require("../desktop/controls/front");
 const {
@@ -721,6 +721,7 @@ function change(name, value) {
       "localVoice",
       "voice",
       "reviewMode",
+      "micDeviceId",
     ].includes(name)
   )
     stop();
@@ -773,6 +774,8 @@ function settings() {
     startAtLoginError: loginStatus.error,
     startedAtLogin,
     voice: config.voice !== false,
+    micDeviceId:
+      typeof config.micDeviceId === "string" ? config.micDeviceId : "",
     autoListen: !!config.autoListen,
     packagedVoice: !!whisper,
     onboarded: !!config.onboarded,
@@ -1782,23 +1785,36 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
     const retargeted = !!retryClick;
     retryClick = null;
     let inputSent = false;
-    let home;
+    let home, homePhysical, targetPhysical;
     const putBack = async () => {
       if (!home) return;
       const origin = home;
+      const originPhys = homePhysical;
+      const expectedPhys = targetPhysical;
       home = null;
+      homePhysical = null;
+      targetPhysical = null;
       const point = await cursor();
+      const phys =
+        process.platform === "win32" && typeof driver.cursorPos === "function"
+          ? driver.cursorPos()
+          : null;
+      const stillAtTarget =
+        phys && expectedPhys
+          ? phys.x === expectedPhys.x && phys.y === expectedPhys.y
+          : point.x === last.x && point.y === last.y;
       // Never pull the cursor back after a takeover, drag, Stop or new turn.
       if (
         token !== epoch ||
         signal.aborted ||
         driver.pressing?.() ||
         driver.typing() ||
-        point.x !== last.x ||
-        point.y !== last.y
+        !stillAtTarget
       )
         return;
-      await driver.move(mac ? origin : screen.dipToScreenPoint(origin));
+      await driver.move(
+        mac ? origin : originPhys || screen.dipToScreenPoint(origin),
+      );
       last = origin;
     };
     try {
@@ -2067,11 +2083,24 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
             click: async ([x, y]) => {
               const at = await ensure();
               if (!mac) {
-                alignWindowsPointer(last, at, screen, driver.move, mode);
+                const phys =
+                  typeof driver.cursorPos === "function"
+                    ? driver.cursorPos()
+                    : null;
+                if (!phys)
+                  alignWindowsPointer(last, at, screen, driver.move, mode);
                 driver.move({ x, y });
+                const landed =
+                  typeof driver.cursorPos === "function"
+                    ? driver.cursorPos()
+                    : null;
+                if (landed && (landed.x !== x || landed.y !== y))
+                  throw Error("Paused · The pointer moved off target");
+                last = screen.screenToDipPoint({ x, y });
+                targetPhysical = { x, y };
               }
               inputSent = true;
-              driver.click(last, "left", 1);
+              await driver.click(last, "left", 1);
             },
           };
           if (a === "new_tab") {
@@ -2394,22 +2423,23 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         if ((windows || mac) && driver.pressing?.())
           throw Error("Paused · You took control");
         if (smart) {
-          // Animate only the overlay. The physical pointer stays with the user
-          // until the verified click and skips intermediate hover targets.
+          // Animate only the overlay in a straight line. The physical pointer
+          // stays with the user until the verified click and skips intermediate
+          // hover targets.
           if (overlay && !overlay.isDestroyed() && !overlay.isVisible()) {
-            const path = humanPath(start, p, {
-              slow: !!config.slow,
+            const path = directPath(start, p, {
+              slow: true,
               bounds,
             }).map((point) => ({
               x: point.x - bounds.x,
               y: point.y - bounds.y,
             }));
             const duration = config.slow
-              ? 440
+              ? 300
               : Math.round(
                   Math.min(
-                    230,
-                    90 + Math.hypot(p.x - start.x, p.y - start.y) * 0.16,
+                    180,
+                    70 + Math.hypot(p.x - start.x, p.y - start.y) * 0.1,
                   ),
                 );
             mark({ action: "pointer", path, duration });
@@ -2418,24 +2448,26 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
             } finally {
               if (token === epoch) clearOverlay();
             }
-            await delay(25);
+            await delay(20);
           }
           const current = await check();
-          if (
-            driver.pressing?.() ||
-            current.x !== start.x ||
-            current.y !== start.y
-          )
+          if (driver.pressing?.() || movedDuringAction(mode, start, current))
             throw Error("Paused · You took control");
+          if (visibility.park(p)) await delay(35);
           home = start;
+          homePhysical =
+            windows && typeof driver.cursorPos === "function"
+              ? driver.cursorPos()
+              : null;
           last = p;
-          await driver.move(mac ? p : screen.dipToScreenPoint(p));
+          targetPhysical = mac ? p : screen.dipToScreenPoint(p);
+          await driver.move(targetPhysical);
         } else {
-          // On Windows the pointer travels like a hand: curved, eased, timed by
-          // distance, with a small corrected overshoot on long moves.
+          // Move directly to the target with zero curve, wobble, or overshoot.
+          if (pointerInput && visibility.park(p)) await delay(35);
           const frames = config.slow ? 16 : 1;
           const route = windows
-            ? humanPath(start, p, { slow: !!config.slow, bounds })
+            ? directPath(start, p, { slow: !!config.slow, bounds })
             : Array.from({ length: frames }, (_, i) => ({
                 x: Math.round(start.x + ((p.x - start.x) * (i + 1)) / frames),
                 y: Math.round(start.y + ((p.y - start.y) * (i + 1)) / frames),
@@ -2447,9 +2479,9 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
             if (wait > 0) await delay(wait);
             await check();
             last = { x: point.x, y: point.y };
-            await driver.move(
-              mac || compositor ? last : screen.dipToScreenPoint(last),
-            );
+            targetPhysical =
+              mac || compositor ? last : screen.dipToScreenPoint(last);
+            await driver.move(targetPhysical);
           }
         }
         if (a.includes("click"))
@@ -2460,6 +2492,38 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         )
           observed = await check();
       }
+      const ensureWindowsTarget = (currentObserved) => {
+        if (process.platform !== "win32") return;
+        const actualPhys =
+          typeof driver.cursorPos === "function" ? driver.cursorPos() : null;
+        if (actualPhys && targetPhysical) {
+          if (
+            actualPhys.x === targetPhysical.x &&
+            actualPhys.y === targetPhysical.y
+          )
+            return;
+          driver.move(targetPhysical);
+          const retryPhys = driver.cursorPos();
+          if (
+            retryPhys &&
+            retryPhys.x === targetPhysical.x &&
+            retryPhys.y === targetPhysical.y
+          )
+            return;
+          if (!movedDuringAction(mode, last, currentObserved)) {
+            driver.move(targetPhysical);
+            const finalPhys = driver.cursorPos();
+            if (
+              finalPhys &&
+              finalPhys.x === targetPhysical.x &&
+              finalPhys.y === targetPhysical.y
+            )
+              return;
+          }
+          throw Error("Paused · The pointer moved off target");
+        }
+        alignWindowsPointer(last, currentObserved, screen, driver.move, mode);
+      };
       if (pointerInput) {
         if (visibility.park(last)) {
           await delay(35);
@@ -2468,25 +2532,43 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         if (
           home &&
           (driver.pressing?.() ||
-            observed.x !== last.x ||
-            observed.y !== last.y)
+            (typeof driver.cursorPos === "function" && targetPhysical
+              ? (() => {
+                  const cp = driver.cursorPos();
+                  return (
+                    !cp ||
+                    cp.x !== targetPhysical.x ||
+                    cp.y !== targetPhysical.y
+                  );
+                })()
+              : observed.x !== last.x || observed.y !== last.y))
         )
           throw Error("Paused · You took control");
-        if (process.platform === "win32")
-          alignWindowsPointer(last, observed, screen, driver.move, mode);
+        ensureWindowsTarget(observed);
       }
       if (a.includes("click")) {
         if (!localOnly || before.frame) {
           const clickPoint =
             process.platform === "win32"
-              ? screen.dipToScreenPoint(last)
+              ? targetPhysical || screen.dipToScreenPoint(last)
               : undefined;
           await guard.recheck(before, s, clickPoint);
           const current = await check();
-          if (home && (current.x !== last.x || current.y !== last.y))
+          if (
+            home &&
+            (typeof driver.cursorPos === "function" && targetPhysical
+              ? (() => {
+                  const cp = driver.cursorPos();
+                  return (
+                    !cp ||
+                    cp.x !== targetPhysical.x ||
+                    cp.y !== targetPhysical.y
+                  );
+                })()
+              : current.x !== last.x || current.y !== last.y)
+          )
             throw Error("Paused · You took control");
-          if (process.platform === "win32")
-            alignWindowsPointer(last, current, screen, driver.move, mode);
+          ensureWindowsTarget(current);
         }
         if (driver.pressing?.()) throw Error("Paused · You took control");
         inputSent = true;
@@ -2497,7 +2579,7 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         );
         const clicked = last;
         if (home) {
-          await delay(35);
+          await delay(config.slow ? 160 : 120);
           await putBack();
           if (token !== epoch) throw Error("Cancelled");
         }
@@ -3705,29 +3787,47 @@ else
       };
     session.defaultSession.setDisplayMediaRequestHandler(
       async (req, callback) => {
-        if (waylandOnly || req.frame !== bar.webContents.mainFrame)
-          return callback({});
+        let called = false;
+        const reply = (streams) => {
+          if (called) return;
+          called = true;
+          callback(streams);
+        };
+        if (
+          waylandOnly ||
+          !bar ||
+          bar.isDestroyed() ||
+          req.frame !== bar.webContents.mainFrame
+        )
+          return reply({});
         const token = epoch;
         const selected = driver.gnome && driver.portal.bounds;
-        if (driver.gnome && !selected) return callback({});
+        if (driver.gnome && !selected) return reply({});
+        let streams = {};
         try {
           const sources = await desktopCapturer.getSources({
             types: ["screen"],
             thumbnailSize: { width: 0, height: 0 },
           });
-          if (token !== epoch) return callback({});
+          if (token !== epoch) return reply({});
           if (driver.gnome) {
             const source =
               selected === driver.portal.bounds &&
               portalSource(sources, screen.getAllDisplays(), selected);
-            return callback(source ? { video: source } : {});
+            streams = source ? { video: source } : {};
+          } else {
+            const video =
+              sources.find((s) => s.display_id === String(primary().id)) ||
+              (sources.length === 1 ? sources[0] : null);
+            streams = video ? { video } : {};
           }
-          const video =
-            sources.find((s) => s.display_id === String(primary().id)) ||
-            (sources.length === 1 ? sources[0] : null);
-          callback(video ? { video } : {});
         } catch {
-          callback({});
+          streams = {};
+        }
+        try {
+          reply(streams);
+        } catch {
+          // Ignore stale display-media requests if Electron already closed them.
         }
       },
     );
@@ -3938,6 +4038,8 @@ else
             }
             if (op === "smartMouse" && typeof value === "boolean")
               write({ ...config, smartMouse: value });
+            if (op === "micDeviceId" && typeof value === "string")
+              change("micDeviceId", value);
             if (op === "rememberChats" && typeof value === "boolean") {
               memory.set(value);
               write({ ...config, rememberChats: value });
@@ -4004,6 +4106,8 @@ else
             direct: configured() && hearsDirectly() && config.voice !== false,
             chatAudio: !config.localVoice,
             voiceEnabled: config.voice !== false,
+            micDeviceId:
+              typeof config.micDeviceId === "string" ? config.micDeviceId : "",
             packagedSpeech: !!whisper,
             active: !!(busy || voice || reviewing()),
             voice: !!voice,

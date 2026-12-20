@@ -98,6 +98,33 @@ function humanPath(
   return route;
 }
 
+function directPath(start, end, { slow = false, bounds, step = 12 } = {}) {
+  const target = clampTo(bounds, {
+    x: Math.round(end.x),
+    y: Math.round(end.y),
+  });
+  if (!slow) return [{ ...target, t: 0 }];
+  const distance = Math.hypot(target.x - start.x, target.y - start.y);
+  if (distance < 2) return [{ ...target, t: 0 }];
+  const time = Math.min(260, Math.max(80, Math.round(distance * 0.25)));
+  const count = Math.max(1, Math.round(time / step));
+  const route = [];
+  for (let i = 1; i <= count; i++) {
+    const u = minimumJerk(i / count);
+    const q = clampTo(bounds, {
+      x: Math.round(start.x + (target.x - start.x) * u),
+      y: Math.round(start.y + (target.y - start.y) * u),
+    });
+    const prev = route.at(-1);
+    if (prev && prev.x === q.x && prev.y === q.y) continue;
+    route.push({ ...q, t: Math.round((time * i) / count) });
+  }
+  const tail = route.at(-1);
+  if (!tail || tail.x !== target.x || tail.y !== target.y)
+    route.push({ ...target, t: time });
+  return route;
+}
+
 // A short, varied pause before pressing, like a person confirming the spot.
 const settleBeforeClick = (random = Math.random) =>
   Math.round(45 + random() * 55);
@@ -117,4 +144,4 @@ function wheelPath(dy) {
   }
   return result;
 }
-module.exports = { humanPath, duration, settleBeforeClick, wheelPath };
+module.exports = { humanPath, directPath, duration, settleBeforeClick, wheelPath };

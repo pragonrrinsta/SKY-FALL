@@ -46,32 +46,35 @@
   -webkit-app-region: no-drag;
   background: var(--color-fill);
   border-radius: 50%;
+  color: var(--color-text);
   display: grid;
-  height: 24px;
+  height: 28px;
   left: 15px;
   place-items: center;
   position: absolute;
   top: 15px;
-  width: 24px;
+  width: 28px;
+  z-index: 20;
 }
 #close svg {
-  opacity: 0.85;
-  width: 14px;
+  opacity: 0.92;
+  width: 15px;
 }
 #close:hover {
   background: var(--color-fill-hover);
 }
 .win #close {
-  background: none;
-  border-radius: 0 var(--radius-window) 0 0;
-  height: 34px;
+  background: var(--color-fill);
+  border-radius: 0 var(--radius-window) 0 var(--radius-control);
+  height: 36px;
   left: auto;
   right: 0;
   top: 0;
   width: 46px;
 }
 .win #close:hover {
-  background: var(--color-fill-hover);
+  background: #c42b1c;
+  color: #ffffff;
 }
 
 /* Altimeter */

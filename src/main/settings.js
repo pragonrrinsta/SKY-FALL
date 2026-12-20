@@ -27,6 +27,11 @@ const languageName = (id) => {
   const entry = prefs.languages.find((l) => l.id === id);
   return entry?.native || entry?.label || tr("Automatic");
 };
+const micNames = new Map();
+const micSummary = () =>
+  prefs.micDeviceId
+    ? micNames.get(prefs.micDeviceId) || tr("Microphone")
+    : tr("Automatic");
 const askNames = {
   matters: "Moving, sending, buying, deleting",
   all: "Every click and keystroke",
@@ -314,6 +319,7 @@ const pages = {
         attempt((on) => set("voice", on)),
       ),
       section("language", tr("Language"), languageName(prefs.language)),
+      section("microphone", tr("Microphone"), micSummary()),
       prefs.voice &&
         toggles(
           tr("Start listening when Opensky opens"),
@@ -530,6 +536,53 @@ const pages = {
       tip(tr("These happen right away, without your AI.")),
     ];
   },
+  microphone() {
+    const list = h("div");
+    const render = async () => {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        list.replaceChildren(
+          choices(
+            tr("Microphone"),
+            [{ value: "", title: tr("Automatic") }],
+            "",
+            () => {},
+          ),
+        );
+        return;
+      }
+      const devices = (
+        await navigator.mediaDevices.enumerateDevices()
+      ).filter((d) => d.kind === "audioinput");
+      const seen = new Set();
+      const rows = [{ value: "", title: tr("Automatic") }];
+      let n = 0;
+      for (const d of devices) {
+        if (!d.deviceId || d.deviceId === "default" || seen.has(d.deviceId))
+          continue;
+        seen.add(d.deviceId);
+        n++;
+        const label = d.label || tr("Microphone") + " " + n;
+        micNames.set(d.deviceId, label);
+        rows.push({ value: d.deviceId, title: label });
+      }
+      const saved = prefs.micDeviceId || "";
+      if (saved && !seen.has(saved))
+        rows.push({
+          value: saved,
+          title: micNames.get(saved) || tr("Microphone"),
+        });
+      list.replaceChildren(
+        choices(
+          tr("Microphone"),
+          rows,
+          saved,
+          attempt((id) => set("micDeviceId", id)),
+        ),
+      );
+    };
+    render().catch(() => {});
+    return [list];
+  },
   instructions() {
     const area = h("textarea.area", {
       "aria-label": tr("Instructions"),
@@ -570,6 +623,7 @@ const titles = {
   switch: ["Switch AI", "ai"],
   voice: ["Voice", "main"],
   language: ["Language", "voice"],
+  microphone: ["Microphone", "voice"],
   ask: ["Ask before", "main"],
   access: ["Access", "main"],
   shortcut: ["Shortcut", "main"],
@@ -689,6 +743,7 @@ function draw1(title, back, ...nodes) {
               { role: "heading", "aria-level": "1", tabindex: "-1" },
               tr(title),
             ),
+            round("close", tr("Done"), "close", closeSettings),
           ),
         ]),
     ...nodes.flat().filter(Boolean),

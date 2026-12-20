@@ -16,6 +16,7 @@ const options = {
   pointerMode: (value) => value === pointerMode(value),
   language: (value) =>
     typeof value === "string" && languageCode(value) === value,
+  micDeviceId: (value) => typeof value === "string" && value.length <= 256,
   preferences: (value) => typeof value === "string" && value.length <= 3000,
   show: (value) => ["bar", "dock", "both"].includes(value),
   setupStep: (value) =>

@@ -45,7 +45,7 @@ const variables = {
 function takeProviderEnvironment(env) {
   const settings = Object.create(null);
   const names = new Set(Object.values(variables));
-  for (const name of [...names, "OPENSKY_CUSTOM_BASE_URL", "OPENSKY_MODEL"]) {
+  for (const name of [...names, "OPENSKY_CUSTOM_BASE_URL", "OPENSKY_MODEL", "GEMINI_MODEL"]) {
     if (env[name] !== undefined) settings[name] = env[name];
   }
   // Windows names are case-insensitive. A spread copy of process.env isn't.
@@ -94,6 +94,7 @@ function modelSettings(config, env = process.env) {
     ollama: config.model || defaults.ollama,
     api: env.OPENSKY_MODEL || defaults.api,
     ...config.models,
+    ...(env.GEMINI_MODEL ? { google: env.GEMINI_MODEL } : {}),
   };
 }
 // A custom key only applies to its configured root, including any tenant path.

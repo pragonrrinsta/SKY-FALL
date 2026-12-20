@@ -9,7 +9,7 @@
     <title>Pragon Cryopod</title>
     <link rel="stylesheet" href="cryopod.css" />
     <link rel="stylesheet" href="../../ui/hud.css" />
-    <link rel="stylesheet" href="../../ui/flat.css" />
+    <link rel="stylesheet" href="../../ui/holo.css" />
   </head>
   <body>
     <div id="edge" aria-hidden="true"></div>
@@ -61,6 +61,7 @@
               <div class="updateLine">
                 <b id="release" role="status"></b
                 ><span id="updatePercent"></span>
+                <button id="updateClose" type="button" aria-label="Close" title="Close">×</button>
               </div>
               <progress
                 id="updateBar"
@@ -91,13 +92,79 @@
         ><button data-op="stop" id="stop">■ Stop <kbd>Esc</kbd></button>
       </header>
       <section id="home">
-        <div class="center">
-          <div class="orb-wrap">
-            <canvas id="orb3" class="home-orb" aria-hidden="true"></canvas>
+        <div class="holo-stage">
+          <svg class="holo-links" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M235 105 C300 105, 315 160, 365 170" />
+            <circle cx="365" cy="170" r="4" />
+            <path d="M235 315 C300 315, 315 260, 365 250" />
+            <circle cx="365" cy="250" r="4" />
+            <path d="M765 105 C700 105, 685 160, 635 170" />
+            <circle cx="635" cy="170" r="4" />
+            <path d="M765 315 C700 315, 685 260, 635 250" />
+            <circle cx="635" cy="250" r="4" />
+          </svg>
+
+          <button type="button" class="holo-card" data-slot="1" data-tab="models">
+            <div class="hc-top">
+              <span class="hc-num">01</span>
+              <div>
+                <span class="hc-label">AI Core</span>
+                <span class="hc-value" id="hcModelVal">Local commands</span>
+              </div>
+            </div>
+            <span class="hc-meta" id="hcModelMeta">Ready</span>
+            <div class="hc-meter"><i></i></div>
+          </button>
+
+          <button type="button" class="holo-card" data-slot="2" data-tab="voice">
+            <div class="hc-top">
+              <span class="hc-num">02</span>
+              <div>
+                <span class="hc-label">Voice Link</span>
+                <span class="hc-value" id="hcVoiceVal">Mic off</span>
+              </div>
+            </div>
+            <span class="hc-meta" id="hcVoiceMeta">System default</span>
+            <div class="hc-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </button>
+
+          <div class="reactor-slot">
+            <div class="reactor" id="reactor">
+              <canvas id="orb3" class="home-orb" role="button" tabindex="0" aria-label="Open menu"></canvas>
+              <div id="wave"></div>
+            </div>
+            <div class="reactor-title">
+              <h1 id="state">What can I do for you?</h1>
+              <p id="hint">Type a command or use the microphone.</p>
+            </div>
           </div>
-          <div id="wave"></div>
-          <h1 id="state">What can I do for you?</h1>
-          <p id="hint">Type a command or use the microphone.</p>
+
+          <button type="button" class="holo-card" data-slot="3" data-tab="models">
+            <div class="hc-top">
+              <span class="hc-num">03</span>
+              <div>
+                <span class="hc-label">Control Mode</span>
+                <span class="hc-value" id="hcCtrlVal">Hands-free</span>
+              </div>
+            </div>
+            <span class="hc-meta" id="hcCtrlMeta">Direct click mode</span>
+            <div class="hc-meter"><i></i></div>
+          </button>
+
+          <button type="button" class="holo-card" data-slot="4" data-tab="history">
+            <div class="hc-top">
+              <span class="hc-num">04</span>
+              <div>
+                <span class="hc-label">System Log</span>
+                <span class="hc-value" id="hcSysVal">Up to date</span>
+              </div>
+            </div>
+            <span class="hc-meta" id="hcSysMeta">Click to view activity</span>
+            <div class="hc-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </button>
+        </div>
+
+        <div class="composer-dock">
           <div id="taskPlan" hidden role="status" aria-live="polite">
             <div>
               <strong id="planIndex"></strong><span id="planAction"></span>
@@ -166,7 +233,12 @@
         </div>
       </section>
       <section id="voice" hidden>
-        <h1>Voice</h1>
+        <div class="page-head">
+          <button type="button" class="page-back" data-tab="home">← Home</button>
+          <h1>Voice</h1>
+          <span class="push"></span>
+          <button type="button" class="page-close" data-tab="home" aria-label="Close Voice" title="Close (Esc)">×</button>
+        </div>
         <p>Wake Pragon Cryopod once, then give follow-up commands.</p>
         <article>
           <h3>Microphone check</h3>
@@ -174,6 +246,15 @@
             Speak for a few seconds. This test runs locally without recording or
             sending audio.
           </p>
+          <div class="mic-select">
+            <label for="micDevice">Input device</label>
+            <div class="mic-select-row">
+              <select id="micDevice">
+                <option value="">System default</option>
+              </select>
+              <button id="refreshMics" type="button">Refresh</button>
+            </div>
+          </div>
           <button id="checkMic">Test microphone</button>
           <meter
             id="micLevel"
@@ -268,7 +349,12 @@
         </article>
       </section>
       <section hidden id="models">
-        <h1>Connections</h1>
+        <div class="page-head">
+          <button type="button" class="page-back" data-tab="home">← Home</button>
+          <h1>Connections</h1>
+          <span class="push"></span>
+          <button type="button" class="page-close" data-tab="home" aria-label="Close Connections" title="Close (Esc)">×</button>
+        </div>
         <article id="desktopCard">
           <label
             ><input type="checkbox" id="shareDesktop" /> Share desktop context
@@ -349,7 +435,12 @@
         </p>
       </section>
       <section hidden id="history">
-        <h1>Activity</h1>
+        <div class="page-head">
+          <button type="button" class="page-back" data-tab="home">← Home</button>
+          <h1>Activity</h1>
+          <span class="push"></span>
+          <button type="button" class="page-close" data-tab="home" aria-label="Close Activity" title="Close (Esc)">×</button>
+        </div>
         <article id="analyticsCard" hidden>
           <label
             ><input
@@ -373,17 +464,21 @@
       </section>
     </main>
     <dialog>
-      <h2>Enable Hey Cryopod?</h2>
+      <div class="dialog-head">
+        <h2>Enable Hey Cryopod?</h2>
+        <button id="dialogClose" class="dialog-close" type="button" aria-label="Close" title="Close (Esc)">×</button>
+      </div>
       <p id="consent"></p>
       <p>Stop switches listening off. Closing Pragon Cryopod ends the session.</p>
-      <button id="cancel">Cancel</button>
-      <button class="primary" id="allow">Enable microphone</button>
+      <div class="dialog-actions">
+        <button id="cancel" type="button">Cancel</button>
+        <button class="primary" id="allow" type="button">Enable microphone</button>
+      </div>
     </dialog>
     <div id="toast" hidden role="status"></div>
     <script src="../../voice/mic-check.js"></script>
-    <script src="../../ui/orb2.js"></script>
-    <script src="../../ui/orb2-host.js"></script>
     <script src="../../ui/orb-menu.js"></script>
     <script src="cryopod-view.js"></script>
+    <script src="../../ui/holo.js"></script>
   </body>
 </html>

@@ -1279,6 +1279,7 @@ sky.on((name, data) => {
 $("close").onclick = () => sky.send("close");
 document.onkeydown = (event) => {
   if (event.isComposing) return;
+  if (event.key === "Escape") return sky.send("close");
   if (event.key === "Enter" && event.target === view.querySelector("h1"))
     $("next")?.click();
 };

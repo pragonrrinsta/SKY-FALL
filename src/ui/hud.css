@@ -13,86 +13,86 @@
 html:root,
 .win {
   color-scheme: dark;
-  --hud-bg: #0a0b0d;
-  --hud-line: rgba(130, 195, 255, 0.35);
-  --hud-cyan: #8cc8ff;
-  --hud-glow: #2d96ff;
-  --hud-dim: #7f93b2;
-  --hud-text: #eef4ff;
+  --hud-bg: #020c13;
+  --hud-line: rgba(0, 229, 255, 0.34);
+  --hud-cyan: #38ecff;
+  --hud-glow: #00d8ff;
+  --hud-dim: #6ca6b8;
+  --hud-text: #e6fbff;
   --hud-panel: linear-gradient(
     160deg,
-    rgba(78, 108, 148, 0.26),
-    rgba(26, 38, 60, 0.3)
+    rgba(6, 36, 52, 0.88),
+    rgba(2, 16, 26, 0.94)
   );
   --cut: polygon(
     0 0,
     calc(100% - 10px) 0,
     100% 10px,
-    100% calc(100% - 18px),
-    calc(100% - 18px) 100%,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
     6px 100%,
     0 calc(100% - 6px)
   );
   --haze:
-    inset 0 0 0 1px rgba(170, 210, 255, 0.2),
-    inset 0 0 12px 2px rgba(45, 150, 255, 0.38),
-    inset 0 0 0 1px rgba(190, 225, 255, 0.14);
-  --ui: "Lora", Georgia, "Times New Roman", serif;
+    inset 0 0 0 1px rgba(0, 229, 255, 0.28),
+    inset 0 0 18px rgba(0, 195, 255, 0.18),
+    0 12px 36px rgba(0, 6, 12, 0.65);
+  --ui: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
 
-  --color-text: #eef4ff;
-  --color-text-2: #c3d3ea;
-  --color-text-3: #9db3d2;
-  --color-on-light: #0b1b30;
-  --color-on-light-2: #1b3556;
-  --color-surface-top: #111a2af2;
-  --color-surface-bottom: #0a111cf5;
-  --color-surface-solid: #0d1522;
-  --color-well: #05070b99;
-  --color-line: #82c3ff4d;
-  --color-fill: #8cc8ff1a;
-  --color-fill-hover: #8cc8ff38;
-  --color-primary: #8cc8ff;
-  --color-accent: #2d96ff;
-  --color-sky: #2d96ff;
-  --color-ice: #8cc8ff;
-  --color-indigo: #1b5b94;
-  --color-ok: #77dabb;
-  --color-warn: #ffc861;
-  --color-stop: #ff8d85;
-  --color-shadow: #000000a6;
-  --color-glow: #2d96ffa6;
-  --color-outline: #8cc8ffb3;
-  --color-off: #59637a;
-  --color-key-face: #d6eeff;
-  --color-key-side: #7fc4ff;
-  --color-daylight: #eef4ff;
-  --radius-window: 8px;
-  --radius-sheet: 6px;
-  --radius-card: 3px;
-  --radius-tile: 3px;
-  --radius-control: 2px;
-  --radius-small: 2px;
-  --radius-pill: 2px;
-  --surface: #0c1320;
+  --color-text: #e6fbff;
+  --color-text-2: #a5dae8;
+  --color-text-3: #76b1c2;
+  --color-on-light: #03131c;
+  --color-on-light-2: #0f3a4d;
+  --color-surface-top: #062130f2;
+  --color-surface-bottom: #02101af5;
+  --color-surface-solid: #041824;
+  --color-well: #01090eb3;
+  --color-line: #00e5ff40;
+  --color-fill: #00e5ff1a;
+  --color-fill-hover: #00e5ff33;
+  --color-primary: #38ecff;
+  --color-accent: #00b8e6;
+  --color-sky: #00d8ff;
+  --color-ice: #7cf4ff;
+  --color-indigo: #006c94;
+  --color-ok: #3df5c2;
+  --color-warn: #ffd064;
+  --color-stop: #ff6e7a;
+  --color-shadow: #000000b3;
+  --color-glow: #00d8ff99;
+  --color-outline: #00e5ffb3;
+  --color-off: #3f5d6b;
+  --color-key-face: #ccfaff;
+  --color-key-side: #45d8f2;
+  --color-daylight: #e6fbff;
+  --radius-window: 12px;
+  --radius-sheet: 10px;
+  --radius-card: 8px;
+  --radius-tile: 6px;
+  --radius-control: 6px;
+  --radius-small: 4px;
+  --radius-pill: 999px;
+  --surface: #041824;
 
   /* dashboard */
-  --bg: #0a0b0d;
-  --rail: #0d131d;
-  --ink: #eef4ff;
-  --muted: #9db3d2;
-  --line: rgba(130, 195, 255, 0.28);
-  --hover: rgba(140, 200, 255, 0.15);
-  --accent: #8cc8ff;
-  --good: #77dabb;
-  --shadow: #0009;
+  --bg: #020c13;
+  --rail: #03141f;
+  --ink: #e6fbff;
+  --muted: #7eb8c9;
+  --line: rgba(0, 229, 255, 0.28);
+  --hover: rgba(0, 229, 255, 0.14);
+  --accent: #38ecff;
+  --good: #3df5c2;
+  --shadow: #000b;
 
   /* floating bar, notch island, corner card */
-  --key: #8cc8ff14;
-  --listen: #77dabb;
-  --work: #8cc8ff;
-  --warn: #ffc861;
-  --stop: #ff8d85;
+  --key: #00e5ff18;
+  --listen: #3df5c2;
+  --work: #38ecff;
+  --warn: #ffd064;
+  --stop: #ff6e7a;
   --done: #77dabb;
   --reply: #c3d3ea;
   --mute: #ff8d85;

@@ -4,7 +4,7 @@ const { readFileSync } = require("node:fs");
 const { compileFunction } = require("node:vm");
 const { setImmediate: tick } = require("node:timers/promises");
 
-function microphone(getUserMedia) {
+function microphone(getUserMedia, options) {
   const check = compileFunction(
     readFileSync(require.resolve("../src/voice/mic-check"), "utf8") +
       "\nreturn microphoneCheck",
@@ -29,7 +29,7 @@ function microphone(getUserMedia) {
   const button = {},
     meter = { hidden: true },
     result = {};
-  const stop = check(button, meter, result);
+  const stop = check(button, meter, result, options);
   return { stop, start: button.onclick, meter, result };
 }
 test("closing the dashboard check releases delayed mic access without starting a meter", async () => {
@@ -82,4 +82,26 @@ test("a silent microphone never reports success and is released after six second
   assert.equal(stopped, 1);
   assert.match(mic.result.textContent, /No clear signal/);
   assert.equal(mic.meter.hidden, true);
+});
+test("falls back to default microphone when selected headset is unavailable", async () => {
+  const calls = [];
+  const track = { label: "Built-in Mic", stop() {}, readyState: "live" };
+  const mic = microphone(
+    async (constraints) => {
+      calls.push(constraints);
+      if (constraints.audio.deviceId)
+        throw new DOMException("missing", "OverconstrainedError");
+      return {
+        getTracks: () => [track],
+        getAudioTracks: () => [track],
+      };
+    },
+    { deviceId: () => "headset-123" },
+  );
+  await mic.start();
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0].audio.deviceId, { exact: "headset-123" });
+  assert.equal(calls[1].audio.deviceId, undefined);
+  assert.match(mic.result.textContent, /using default/);
+  mic.stop();
 });

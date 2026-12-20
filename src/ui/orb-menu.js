@@ -81,6 +81,17 @@
     segs.push(g);
   });
   root.appendChild(svg);
+  var closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "ring-close";
+  closeBtn.setAttribute("aria-label", "Close menu");
+  closeBtn.title = "Close (Esc)";
+  closeBtn.textContent = "×";
+  closeBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    close();
+  });
+  root.appendChild(closeBtn);
   document.body.appendChild(root);
 
   var isOpen = false, hideTimer;

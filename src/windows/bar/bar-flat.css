@@ -1,19 +1,48 @@
-/* Floating bar: no haze glow. Plain dark surface with a hairline border. Loaded last by bar.html. */
+/* Floating bar: holographic cyan-obsidian HUD style matching Cryopod. Loaded last by bar.html. */
 #bar,
 #bar.surface,
 .surface,
 #barHint .surface {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
-  border: 0 !important;
-  animation: none !important;
-  background: #000000 !important;
+  background: linear-gradient(165deg, rgba(6, 36, 52, 0.92), rgba(2, 14, 22, 0.96)) !important;
+  border: 1px solid rgba(0, 229, 255, 0.38) !important;
+  box-shadow:
+    inset 0 0 18px rgba(0, 200, 255, 0.14),
+    0 10px 30px rgba(0, 6, 12, 0.65) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(12px) !important;
 }
-#bar *,
-#bar *::before,
-#bar *::after,
-#barHint * {
-  text-shadow: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-  animation: none !important;
+#bar #command {
+  background: transparent;
+}
+#bar #go.mic {
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+}
+#bar {
+  position: relative;
+}
+#bar #sheet {
+  padding-right: 40px;
+}
+#bar .sheet-close {
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(0, 229, 255, 0.1);
+  color: #a5dae8;
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 5;
+}
+#bar .sheet-close:hover {
+  background: rgba(255, 78, 96, 0.3);
+  border-color: #ff6e7a;
+  color: #fff;
 }

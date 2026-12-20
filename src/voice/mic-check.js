@@ -1,5 +1,9 @@
 // Dashboard only. No recorder, IPC, output speakers or model connection.
-function microphoneCheck(button, meter, result) {
+function microphoneCheck(button, meter, result, options = {}) {
+  const getDeviceId =
+    typeof options.deviceId === "function" ? options.deviceId : () => "";
+  const onOpened =
+    typeof options.onOpened === "function" ? options.onOpened : null;
   let run;
   const release = (stream) => stream?.getTracks().forEach((t) => t.stop());
   function stop(message = "") {
@@ -25,15 +29,32 @@ function microphoneCheck(button, meter, result) {
       20000,
     );
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-        },
-      });
+      const base = {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+      };
+      const preferred = getDeviceId();
+      let stream,
+        fellBack = false;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(
+          preferred
+            ? { audio: { ...base, deviceId: { exact: preferred } } }
+            : { audio: base },
+        );
+      } catch (error) {
+        if (
+          !preferred ||
+          !["OverconstrainedError", "NotFoundError"].includes(error?.name)
+        )
+          throw error;
+        fellBack = true;
+        stream = await navigator.mediaDevices.getUserMedia({ audio: base });
+      }
       if (run !== current) return release(stream);
       current.stream = stream;
+      onOpened?.();
       const track = stream.getAudioTracks()[0];
       const disconnected = () => {
         if (run === current)
@@ -52,7 +73,9 @@ function microphoneCheck(button, meter, result) {
       const buffer = new Float32Array(analyser.fftSize);
       let heard = 0;
       result.textContent =
-        "Speak now · " + (track.label || "Default microphone");
+        "Speak now · " +
+        (track.label || "Default microphone") +
+        (fellBack ? " (selected device unavailable, using default)" : "");
       meter.hidden = false;
       current.sample = setInterval(() => {
         analyser.getFloatTimeDomainData(buffer);

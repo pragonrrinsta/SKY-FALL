@@ -567,6 +567,7 @@ function start(adapter) {
         "routine",
         "spaceShortcuts",
         "smartMouse",
+        "micDeviceId",
         "rememberChats",
         "forgetMemory",
         "shareDesktop",

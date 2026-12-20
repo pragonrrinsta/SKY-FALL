@@ -160,12 +160,20 @@
   height: 46px;
   letter-spacing: -0.012em;
   margin-left: -8px;
+  margin-right: -8px;
 }
 .head .rnd {
   background: none;
 }
+.head .close {
+  color: var(--color-text-2);
+  margin-left: auto;
+}
 .head .rnd:hover {
   background: var(--color-fill);
+}
+.head .close:hover {
+  color: var(--color-text);
 }
 .reply {
   line-height: 1.45;

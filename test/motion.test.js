@@ -1,6 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { humanPath, duration, settleBeforeClick } = require("../src/ui/motion");
+const {
+  humanPath,
+  directPath,
+  duration,
+  settleBeforeClick,
+} = require("../src/ui/motion");
 
 // A repeatable random source.
 function seeded(seed) {
@@ -62,4 +67,23 @@ test("an overshoot near the edge stays on the screen", () => {
   );
   assert.ok(route.every((p) => p.x <= 1279));
   assert.equal(route.at(-1).x, 1279);
+});
+
+test("directPath moves straight with no curve, wobble or overshoot", () => {
+  const start = { x: 100, y: 400 },
+    end = { x: 1100, y: 400 };
+  assert.deepEqual(directPath(start, end, { bounds, slow: false }), [
+    { x: 1100, y: 400, t: 0 },
+  ]);
+  const slow = directPath(start, end, { bounds, slow: true });
+  assert.ok(slow.length > 1);
+  assert.deepEqual({ x: slow.at(-1).x, y: slow.at(-1).y }, end);
+  for (const [i, p] of slow.entries()) {
+    assert.ok(Number.isInteger(p.x) && Number.isInteger(p.y));
+    assert.equal(p.y, 400);
+    assert.ok(p.x >= 100 && p.x <= 1100);
+    if (i) assert.ok(p.x >= slow[i - 1].x && p.t >= slow[i - 1].t);
+  }
+  const clamped = directPath(start, { x: 1500, y: -20 }, { bounds });
+  assert.deepEqual(clamped, [{ x: 1279, y: 0, t: 0 }]);
 });

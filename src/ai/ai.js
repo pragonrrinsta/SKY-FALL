@@ -54,6 +54,12 @@ const services = [
         name: "Gemini 4 Neon",
         detail: "Your voice stays on this computer.",
       },
+      {
+        connection: "google",
+        id: "gemini-2.5-flash-lite",
+        name: "Gemini 2.5 Flash-Lite",
+        detail: "Your voice stays on this computer.",
+      },
     ],
   },
   {
