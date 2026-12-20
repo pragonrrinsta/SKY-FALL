@@ -6,7 +6,7 @@
 
 **Speak. It gets done.**
 
-Control your desktop in **English, Hindi, Tamil, Telugu, Malayalam or Kannada**, including chat-style **Tanglish, Tenglish, Manglish and Kanglish**. Ask Pragon Cryopod to open an app, type a note or scroll through a page while you keep your hands free.
+Control your desktop in **English, Tamil, Telugu, Malayalam,hindi or Kannada**, including chat-style **Tanglish, Tenglish, Manglish and Kanglish**. Ask Pragon Cryopod to open an app, type a note or scroll through a page while you keep your hands free.
 
 
 
