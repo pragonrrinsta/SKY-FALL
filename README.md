@@ -10,11 +10,8 @@ Control your desktop in **English, Hindi, Tamil, Telugu, Malayalam or Kannada**,
 
 
 
-<img src="media/cryopod-demo.gif" width="1000" alt="Pragon Cryopod responds to Notepad kholo, then types Kal 10 baje team meeting hai into a new note." />
 
-<sub>Animated demo · Open Notepad and type a meeting reminder in Hindi · <a href="media/hero.png">Static preview</a></sub>
 
-</div>
 
 ## About the creator
 
