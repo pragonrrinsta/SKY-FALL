@@ -129,8 +129,8 @@ npm run dist               # build installers into dist/
 
 ---
 
-## Creator & License
+## Creators & License
 
-Built by **Pragath B** — *"I don't rant about problems, I design solutions."*
+Built by **Pragath B** and **Karthi S**.
 
 Open-source under the [MIT License](LICENSE).
