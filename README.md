@@ -8,8 +8,7 @@
 
 Control your desktop in **English, Hindi, Tamil, Telugu, Malayalam or Kannada**, including chat-style **Tanglish, Tenglish, Manglish and Kanglish**. Ask Pragon Cryopod to open an app, type a note or scroll through a page while you keep your hands free.
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/AryaBandhu/jiwa/releases/latest/download/Pragon-Cryopod-Windows-Setup.exe)
-[![Download for Mac](https://img.shields.io/badge/Download-Mac%20(Apple%20silicon)-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/AryaBandhu/jiwa/releases/latest/download/Pragon-Cryopod-Mac-AppleSilicon.dmg)
+
 
 <img src="media/cryopod-demo.gif" width="1000" alt="Pragon Cryopod responds to Notepad kholo, then types Kal 10 baje team meeting hai into a new note." />
 
