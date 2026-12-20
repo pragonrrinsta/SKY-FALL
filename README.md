@@ -6,13 +6,35 @@
 
 **Speak. It gets done. / பேசுங்கள். வேலை முடிந்துவிடும்.**
 
-Control your desktop in **English or Tamil**, including chat-style **Tanglish**. Ask Pragon Cryopod to open an app, type a note or scroll through a page while you keep your hands free.
+A lightweight, easy-to-set-up voice assistant **optimised for Windows**. Control your desktop in **South Indian languages: Tamil, Malayalam, Telugu and Kannada**, or in English, including chat-style **Tanglish, Manglish, Tenglish and Kanglish**. Ask Pragon Cryopod to open an app, type a note or scroll through a page while you keep your hands free.
 
-உங்கள் கணினியை **ஆங்கிலம் அல்லது தமிழில்** கட்டுப்படுத்துங்கள். சாட் பாணி **Tanglish** மொழியிலும் வேலை செய்யும். கைகளை பயன்படுத்தாமலேயே செயலியைத் திறக்க, குறிப்பு எழுத, பக்கத்தை ஸ்க்ரோல் செய்ய Pragon Cryopod-இடம் சொல்லுங்கள்.
+**விண்டோஸுக்காக மேம்படுத்தப்பட்ட**, எடை குறைந்த, எளிதில் அமைக்கக்கூடிய குரல் உதவியாளர். உங்கள் கணினியை **தென்னிந்திய மொழிகளான தமிழ், மலையாளம், தெலுங்கு, கன்னடம்** அல்லது ஆங்கிலத்தில் கட்டுப்படுத்துங்கள். சாட் பாணி **Tanglish, Manglish, Tenglish, Kanglish** மொழிகளிலும் வேலை செய்யும். கைகளை பயன்படுத்தாமலேயே செயலியைத் திறக்க, குறிப்பு எழுத, பக்கத்தை ஸ்க்ரோல் செய்ய Pragon Cryopod-இடம் சொல்லுங்கள்.
 
 **[English](#english) · [தமிழ்](#தமிழ்)**
 
 </div>
+
+---
+
+## ⚡ Quick start / விரைவுத் தொடக்கம்
+
+**Copy it, paste it in the terminal, press Enter.** / **நகலெடுத்து, டெர்மினலில் ஒட்டி, Enter அழுத்தவும்.**
+
+Open **PowerShell** (press the Windows key, type `powershell`, press Enter) and paste:
+
+```powershell
+git clone https://github.com/pragonrrinsta/pragon-cryopod.git; cd pragon-cryopod; npm install; npm start
+```
+
+Using **Command Prompt** instead? Paste:
+
+```cmd
+git clone https://github.com/pragonrrinsta/pragon-cryopod.git && cd pragon-cryopod && npm install && npm start
+```
+
+**You need first:** [Node.js](https://nodejs.org) 22.13 or newer and [Git](https://git-scm.com). Next time, just open the `pragon-cryopod` folder in a terminal and run `npm start`.
+
+**முதலில் தேவை:** [Node.js](https://nodejs.org) 22.13 அல்லது புதியது மற்றும் [Git](https://git-scm.com). அடுத்த முறை `pragon-cryopod` கோப்புறையை டெர்மினலில் திறந்து `npm start` மட்டும் இயக்கினால் போதும்.
 
 ---
 
@@ -97,7 +119,8 @@ The Windows build is unsigned and the Mac build is not notarized. Check the sour
 ## What Pragon Cryopod can do
 
 - 🎙️ **Hands-free voice.** Say **"Hey Cryopod"**, **"Hello Cryopod"** or **"Okay Cryopod"**. A soft chime tells you it's listening. Then just talk.
-- 🇮🇳 **English and Tamil.** *"Open YouTube and search lofi music"* works as well as *"யூடியூப் திறந்து லோஃபி இசை தேடு"*. Pick **Tanglish** (Tamil written in Latin letters) under Settings → Language and replies come back the way people type it in chat. Replies heard in Tamil script are shown in Latin letters too.
+- 🇮🇳 **South Indian languages.** Speak **Tamil, Malayalam, Telugu or Kannada**, or English. *"Open YouTube and search lofi music"* works as well as *"யூடியூப் திறந்து லோஃபி இசை தேடு"* (Tamil), *"യൂട്യൂബ് തുറന്ന് ലോഫി സംഗീതം തിരയൂ"* (Malayalam), *"యూట్యూబ్ తెరిచి లోఫీ మ్యూజిక్ వెతుకు"* (Telugu) or *"ಯೂಟ್ಯೂಬ್ ತೆರೆದು ಲೋಫಿ ಸಂಗೀತ ಹುಡುಕು"* (Kannada). Pick **Tanglish** (Tamil), **Manglish** (Malayalam), **Tenglish** (Telugu) or **Kanglish** (Kannada) under Settings → Language and replies come back in that language written in Latin letters, the way people type it in chat. Replies heard in the native script are shown in Latin letters too.
+- 🪶 **Lightweight and Windows-first.** Built for Windows 10/11, with a portable ZIP that needs no install and a short setup that is one copy-and-paste command.
 - 👀 **Sees your screen.** Pragon Cryopod looks at what's on screen and finds the right button, link or search box by name.
 - 🖱️ **Named clicks.** Ask for a visible control by name. Pragon Cryopod checks the target before clicking and can look again if it moves.
 - 🙌 **Hands-free by default.** Pragon Cryopod runs routine actions directly. A label found only in a screenshot needs confirmation. Press **Esc** or **Stop** to interrupt. You can change approval settings in **Connections**.
@@ -242,7 +265,8 @@ Gemini Live இப்போது பேசும் பதில்களை �
 ## Pragon Cryopod என்ன செய்யும்
 
 - 🎙️ **கைகள் இல்லாத குரல் கட்டுப்பாடு.** **"Hey Cryopod"**, **"Hello Cryopod"** அல்லது **"Okay Cryopod"** என்று சொல்லுங்கள். மெல்லிய ஒலி கேட்டால் அது கேட்டுக்கொண்டிருக்கிறது என்று அர்த்தம். பிறகு சாதாரணமாகப் பேசுங்கள்.
-- 🇮🇳 **ஆங்கிலம் மற்றும் தமிழ்.** *"Open YouTube and search lofi music"* என்பதைப் போலவே *"யூடியூப் திறந்து லோஃபி இசை தேடு"* என்பதும் வேலை செய்யும். Settings → Language-இல் **Tanglish** (லத்தீன் எழுத்துகளில் தமிழ்) தேர்ந்தெடுத்தால், மக்கள் சாட்டில் தட்டச்சு செய்வது போலவே பதில்கள் வரும். தமிழில் கேட்கும் பதில்கள் லத்தீன் எழுத்துகளிலும் காட்டப்படும்.
+- 🇮🇳 **தென்னிந்திய மொழிகள்.** **தமிழ், மலையாளம், தெலுங்கு, கன்னடம்** அல்லது ஆங்கிலத்தில் பேசலாம். *"Open YouTube and search lofi music"* என்பதைப் போலவே *"யூடியூப் திறந்து லோஃபி இசை தேடு"* (தமிழ்), *"യൂട്യൂബ് തുറന്ന് ലോഫി സംഗീതം തിരയൂ"* (மலையாளம்), *"యూట్యూబ్ తెరిచి లోఫీ మ్యూజిక్ వెతుకు"* (தெலுங்கு), *"ಯೂಟ್ಯೂಬ್ ತೆರೆದು ಲೋಫಿ ಸಂಗೀತ ಹುಡುಕು"* (கன்னடம்) ஆகியவையும் வேலை செய்யும். Settings → Language-இல் **Tanglish** (தமிழ்), **Manglish** (மலையாளம்), **Tenglish** (தெலுங்கு) அல்லது **Kanglish** (கன்னடம்) தேர்ந்தெடுத்தால், மக்கள் சாட்டில் தட்டச்சு செய்வது போலவே லத்தீன் எழுத்துகளில் பதில்கள் வரும். தாய்மொழி எழுத்தில் கேட்கும் பதில்கள் லத்தீன் எழுத்துகளிலும் காட்டப்படும்.
+- 🪶 **எடை குறைந்தது, விண்டோஸுக்கு முன்னுரிமை.** Windows 10/11-க்காக உருவாக்கப்பட்டது. நிறுவல் தேவையில்லாத போர்ட்டபிள் ZIP உண்டு. அமைப்பு ஒரே நகலெடுத்து-ஒட்டும் கட்டளையில் முடியும்.
 - 👀 **உங்கள் திரையைப் பார்க்கும்.** திரையில் உள்ளதைப் பார்த்து, சரியான பொத்தான், இணைப்பு அல்லது தேடல் பெட்டியைப் பெயர் மூலம் கண்டுபிடிக்கும்.
 - 🖱️ **பெயர் சொல்லி கிளிக்.** தெரியும் கட்டுப்பாட்டின் பெயரைச் சொல்லுங்கள். கிளிக் செய்யும் முன் இலக்கைச் சரிபார்க்கும், அது நகர்ந்தால் மீண்டும் தேடும்.
 - 🙌 **இயல்பாகவே கைகள் இல்லாத முறை.** வழக்கமான செயல்களை நேரடியாகச் செய்யும். ஸ்கிரீன்ஷாட்டில் மட்டும் கண்டறியப்பட்ட லேபிளுக்கு உறுதிப்படுத்தல் தேவை. இடைநிறுத்த **Esc** அல்லது **Stop** அழுத்தவும். ஒப்புதல் அமைப்புகளை **Connections**-இல் மாற்றலாம்.
